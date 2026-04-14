@@ -1,0 +1,496 @@
+<div class="container-fluid full-height-container">
+  <div class="col-lg-12 h-100">
+    <div class="row h-100 g-3">
+      <!-- Messages de succès/erreur -->
+      <div class="col-12 mb-2">
+        <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+          <i class="fas fa-check-circle mr-2"></i>
+          {{ successMessage }}
+          <button type="button" class="close" (click)="successMessage = ''">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="fas fa-exclamation-circle mr-2"></i>
+          {{ errorMessage }}
+          <button type="button" class="close" (click)="errorMessage = ''">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Indicateur de chargement global -->
+      <div *ngIf="isLoading" class="col-12 text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="sr-only">Chargement...</span>
+        </div>
+        <p class="mt-2">Chargement en cours...</p>
+      </div>
+
+      <!-- SECTION FORMULAIRE - Ajouter/Modifier Utilisateur -->
+      <div class="col-md-4 h-100" *ngIf="!isLoading">
+        <form [formGroup]="userForm" (ngSubmit)="saveUser()" enctype="multipart/form-data" class="h-100">
+          <div class="card h-100">
+            <div class="card-header" style="background-color: rgb(111 202 203); color: white;">
+              <i class="fas" [ngClass]="isEditing ? 'fa-edit' : 'fa-plus-circle'"></i>
+              {{ isEditing ? 'Modifier l\'utilisateur' : 'Ajouter un nouvel utilisateur' }}
+            </div>
+            <div class="card-body">
+              <!-- Type d'utilisateur -->
+              <div class="form-group mb-2">
+                <label class="control-label font-weight-bold">Type d'utilisateur *</label>
+                <select formControlName="userType" class="custom-select browser-default" required 
+                        (change)="onUserTypeChange($event)">
+                  <option value="" disabled>Sélectionnez un type</option>
+                  <option value="CLIENT">Client</option>
+                  <option value="VENDEUR">Vendeur</option>
+                  <option value="ADMIN">Administrateur</option>
+                </select>
+                <div *ngIf="userForm.get('userType')?.invalid && userForm.get('userType')?.touched" 
+                     class="text-danger small">
+                  Le type d'utilisateur est requis
+                </div>
+              </div>
+
+              <!-- Nom complet -->
+              <div class="form-group mb-2">
+                <label class="control-label font-weight-bold">Nom complet *</label>
+                <input type="text" class="form-control" formControlName="fullName" required
+                       placeholder="Entrez le nom complet">
+                <div *ngIf="userForm.get('fullName')?.invalid && userForm.get('fullName')?.touched" 
+                     class="text-danger small">
+                  Le nom complet est requis (minimum 2 caractères)
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="form-group mb-2">
+                <label class="control-label font-weight-bold">Email *</label>
+                <input type="email" class="form-control" formControlName="email" required
+                       placeholder="exemple@email.com">
+                <div *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched" 
+                     class="text-danger small">
+                  Un email valide est requis
+                </div>
+              </div>
+
+              <!-- Username -->
+              <div class="form-group mb-2">
+                <label class="control-label font-weight-bold">Nom d'utilisateur *</label>
+                <input type="text" class="form-control" formControlName="userName" required
+                       placeholder="Nom d'utilisateur unique">
+                <div *ngIf="userForm.get('userName')?.invalid && userForm.get('userName')?.touched" 
+                     class="text-danger small">
+                  Le nom d'utilisateur est requis (minimum 3 caractères)
+                </div>
+              </div>
+
+              <!-- Date de naissance -->
+              <div class="form-group mb-2">
+                <label class="control-label font-weight-bold">Date de naissance</label>
+                <input type="date" class="form-control" formControlName="birthDate">
+              </div>
+
+              <!-- Mot de passe (uniquement pour l'ajout) -->
+              <div class="form-group mb-2" *ngIf="!isEditing">
+                <label class="control-label font-weight-bold">Mot de passe *</label>
+                <input type="password" class="form-control" formControlName="password" required
+                       placeholder="Minimum 6 caractères">
+                <div *ngIf="userForm.get('password')?.invalid && userForm.get('password')?.touched" 
+                     class="text-danger small">
+                  Le mot de passe est requis (minimum 6 caractères)
+                </div>
+              </div>
+
+              <!-- Confirmation mot de passe (uniquement pour l'ajout) -->
+              <div class="form-group mb-2" *ngIf="!isEditing">
+                <label class="control-label font-weight-bold">Confirmer le mot de passe *</label>
+                <input type="password" class="form-control" formControlName="confirmPassword" required
+                       placeholder="Confirmez le mot de passe">
+                <div *ngIf="userForm.hasError('passwordMismatch')" class="text-danger small">
+                  Les mots de passe ne correspondent pas
+                </div>
+              </div>
+
+              <!-- Champs spécifiques pour VENDEUR -->
+              <div *ngIf="userForm.get('userType')?.value === 'VENDEUR'">
+                <div class="form-group mb-2">
+                  <label class="control-label font-weight-bold">Nom de l'entreprise *</label>
+                  <input type="text" class="form-control" formControlName="companyName" required
+                         placeholder="Nom de l'entreprise">
+                  <div *ngIf="userForm.get('companyName')?.invalid && userForm.get('companyName')?.touched" 
+                       class="text-danger small">
+                    Le nom de l'entreprise est requis
+                  </div>
+                </div>
+
+                <div class="form-group mb-2">
+                  <label class="control-label font-weight-bold">Image du vendeur</label>
+                  <div class="custom-file">
+                    <input type="file" class="custom-file-input"
+                           id="vendeurImage"
+                           accept=".jpg,.jpeg,.png"
+                           (change)="onFileSelected($event, 'vendeur')">
+                    <label class="custom-file-label" for="vendeurImage">
+                      {{ selectedFiles['vendeur']?.name || 'Choisir une image' }}
+                    </label>
+                  </div>
+                  <small class="form-text text-muted">
+                    Formats acceptés: JPG, JPEG, PNG (max 5MB)
+                  </small>
+                </div>
+              </div>
+
+              <!-- Champs spécifiques pour CLIENT -->
+              <div *ngIf="userForm.get('userType')?.value === 'CLIENT'">
+                <div class="form-group mb-2">
+                  <label class="control-label font-weight-bold">Image du client</label>
+                  <div class="custom-file">
+                    <input type="file" class="custom-file-input"
+                           id="clientImage"
+                           accept=".jpg,.jpeg,.png"
+                           (change)="onFileSelected($event, 'client')">
+                    <label class="custom-file-label" for="clientImage">
+                      {{ selectedFiles['client']?.name || 'Choisir une image' }}
+                    </label>
+                  </div>
+                  <small class="form-text text-muted">
+                    Formats acceptés: JPG, JPEG, PNG (max 5MB)
+                  </small>
+                </div>
+              </div>
+
+              <!-- État activé/désactivé -->
+              <div class="form-group mb-2">
+                <label class="control-label font-weight-bold">État du compte</label>
+                <div class="custom-control custom-switch">
+                  <input type="checkbox" class="custom-control-input" id="enabledSwitch" 
+                         formControlName="isEnabled">
+                  <label class="custom-control-label" for="enabledSwitch">
+                    {{ userForm.get('isEnabled')?.value ? 'Activé' : 'Désactivé' }}
+                  </label>
+                </div>
+              </div>
+
+              <!-- Aperçu image -->
+              <div *ngIf="previewImage" class="mt-3 text-center">
+                <p class="mb-1"><small>Aperçu:</small></p>
+                <img [src]="previewImage" 
+                     class="img-thumbnail" 
+                     style="max-width: 150px; max-height: 150px;">
+              </div>
+            </div>
+            
+            <div class="card-footer text-center">
+              <button type="submit" class="btn btn-primary" 
+                      [disabled]="userForm.invalid || isLoading">
+                <i class="fas" [ngClass]="isEditing ? 'fa-save' : 'fa-plus'"></i>
+                {{ isLoading ? 'Enregistrement...' : (isEditing ? 'Mettre à jour' : 'Créer l\'utilisateur') }}
+              </button>
+              <button type="button" class="btn btn-secondary ml-2" (click)="resetForm()">
+                <i class="fas fa-times mr-1"></i>
+                Annuler
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- SECTION TABLEAUX - Liste des utilisateurs -->
+      <div class="col-md-8 h-100" *ngIf="!isLoading">
+        
+        <!-- Onglets pour switcher entre Clients et Vendeurs -->
+        <div class="card mb-3">
+          <div class="card-header" style="background-color: rgb(111 202 203); color: white;">
+            <ul class="nav nav-tabs card-header-tabs" id="usersTab" role="tablist">
+              <li class="nav-item">
+                <a class="nav-link" [ngClass]="{'active': activeTab === 'clients'}" 
+                   (click)="switchTab('clients')" href="javascript:void(0)">
+                  <i class="fas fa-users mr-1"></i> Clients
+                  <span class="badge badge-light ml-2">{{ clients.length }}</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" [ngClass]="{'active': activeTab === 'vendeurs'}" 
+                   (click)="switchTab('vendeurs')" href="javascript:void(0)">
+                  <i class="fas fa-store mr-1"></i> Vendeurs
+                  <span class="badge badge-light ml-2">{{ vendeurs.length }}</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Contenu des onglets -->
+        <div class="tab-content">
+          <!-- Onglet Clients -->
+          <div class="tab-pane fade" [ngClass]="{'show active': activeTab === 'clients'}">
+            <div class="card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center" 
+                   style="background-color: #28a745; color: white;">
+                <div>
+                  <i class="fas fa-users mr-2"></i>
+                  Liste des Clients ({{ clients.length }})
+                </div>
+                <div>
+                  <button class="btn btn-sm btn-light" (click)="loadClients()" [disabled]="isLoading">
+                    <i class="fas fa-sync-alt"></i> Actualiser
+                  </button>
+                </div>
+              </div>
+              
+              <div class="card-body p-0">
+                <div *ngIf="clients.length === 0" class="alert alert-info text-center m-3">
+                  <i class="fas fa-info-circle mr-2"></i>
+                  Aucun client trouvé.
+                </div>
+                
+                <div *ngIf="clients.length > 0" class="table-responsive h-100">
+                  <table class="table table-bordered table-hover mb-0">
+                    <thead style="background-color: #f8f9fa;">
+                      <tr>
+                        <th class="text-center">ID</th>
+                        <th class="text-center">Image</th>
+                        <th class="text-center">Informations</th>
+                        <th class="text-center">Date Naissance</th>
+                        <th class="text-center">État</th>
+                        <th class="text-center">Actions</th>
+                      </tr>
+                    </thead>
+                    
+                    <tbody>
+                      <tr *ngFor="let client of clients">
+                        <!-- ID -->
+                        <td class="text-center align-middle">
+                          <span class="badge badge-secondary">{{ client.id }}</span>
+                        </td>
+                        
+                        <!-- Image -->
+                        <td class="text-center align-middle">
+                          <div class="image-container">
+                            <img [src]="getClientImage(client)" 
+                                 [alt]="client.fullName"
+                                 class="img-fluid rounded-circle"
+                                 style="width: 60px; height: 60px; object-fit: cover;"
+                                 (error)="onClientImageError($event, client)">
+                            <div *ngIf="!hasClientImage(client)" class="text-muted small mt-1">
+                              <i class="fas fa-user-circle fa-2x"></i>
+                            </div>
+                          </div>
+                        </td>
+                        
+                        <!-- Informations -->
+                        <td class="align-middle">
+                          <h6 class="mb-1">
+                            <i class="fas fa-user mr-2 text-success"></i>
+                            <strong>{{ client.fullName || 'Non spécifié' }}</strong>
+                          </h6>
+                          <p class="mb-1 text-muted small">
+                            <i class="fas fa-envelope mr-2"></i>
+                            {{ client.email }}
+                          </p>
+                          <p class="mb-1 text-muted small">
+                            <i class="fas fa-user-tag mr-2"></i>
+                            {{ client.userName }}
+                          </p>
+                          <p class="mb-0 text-muted small" *ngIf="client.phone">
+                            <i class="fas fa-phone mr-2"></i>
+                            {{ client.phone }}
+                          </p>
+                          <p class="mb-0 text-muted small" *ngIf="client.address">
+                            <i class="fas fa-map-marker-alt mr-2"></i>
+                            {{ client.address }}
+                          </p>
+                        </td>
+                        
+                        <!-- Date de naissance -->
+                        <td class="text-center align-middle">
+                          <span class="badge badge-info" *ngIf="client.birthDate">
+                            {{ client.birthDate | date:'dd/MM/yyyy' }}
+                          </span>
+                          <span class="text-muted small" *ngIf="!client.birthDate">
+                            Non spécifiée
+                          </span>
+                        </td>
+                        
+                        <!-- État -->
+                        <td class="text-center align-middle">
+                          <span class="badge" 
+                                [ngClass]="client.isEnabled ? 'badge-success' : 'badge-danger'">
+                            {{ client.isEnabled ? 'Activé' : 'Désactivé' }}
+                          </span>
+                        </td>
+                        
+                        <!-- Actions -->
+                        <td class="text-center align-middle">
+                          <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-primary"
+                                    (click)="editClient(client)"
+                                    title="Modifier">
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            
+                            <button class="btn btn-sm btn-danger ml-1"
+                                    (click)="deleteClient(client)"
+                                    title="Supprimer">
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Onglet Vendeurs -->
+          <div class="tab-pane fade" [ngClass]="{'show active': activeTab === 'vendeurs'}">
+            <div class="card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center" 
+                   style="background-color: #ffc107; color: #333;">
+                <div>
+                  <i class="fas fa-store mr-2"></i>
+                  Liste des Vendeurs ({{ vendeurs.length }})
+                </div>
+                <div>
+                  <button class="btn btn-sm btn-light" (click)="loadVendeurs()" [disabled]="isLoading">
+                    <i class="fas fa-sync-alt"></i> Actualiser
+                  </button>
+                </div>
+              </div>
+              
+              <div class="card-body p-0">
+                <div *ngIf="vendeurs.length === 0" class="alert alert-info text-center m-3">
+                  <i class="fas fa-info-circle mr-2"></i>
+                  Aucun vendeur trouvé.
+                </div>
+                
+                <div *ngIf="vendeurs.length > 0" class="table-responsive h-100">
+                  <table class="table table-bordered table-hover mb-0">
+                    <thead style="background-color: #f8f9fa;">
+                      <tr>
+                        <th class="text-center">ID</th>
+                        <th class="text-center">Image</th>
+                        <th class="text-center">Informations</th>
+                        <th class="text-center">Entreprise</th>
+                        <th class="text-center">État</th>
+                        <th class="text-center">Actions</th>
+                      </tr>
+                    </thead>
+                    
+                    <tbody>
+                      <tr *ngFor="let vendeur of vendeurs">
+                        <!-- ID -->
+                        <td class="text-center align-middle">
+                          <span class="badge badge-secondary">{{ vendeur.id }}</span>
+                        </td>
+                        
+                        <!-- Image -->
+                        <td class="text-center align-middle">
+                          <div class="image-container">
+                            <img [src]="getVendeurImage(vendeur)" 
+                                 [alt]="vendeur.fullName"
+                                 class="img-fluid rounded-circle"
+                                 style="width: 60px; height: 60px; object-fit: cover;"
+                                 (error)="onVendeurImageError($event, vendeur)">
+                            <div *ngIf="!hasVendeurImage(vendeur)" class="text-muted small mt-1">
+                              <i class="fas fa-store fa-2x"></i>
+                            </div>
+                          </div>
+                        </td>
+                        
+                        <!-- Informations -->
+                        <td class="align-middle">
+                          <h6 class="mb-1">
+                            <i class="fas fa-user-tie mr-2 text-warning"></i>
+                            <strong>{{ vendeur.fullName || 'Non spécifié' }}</strong>
+                          </h6>
+                          <p class="mb-1 text-muted small">
+                            <i class="fas fa-envelope mr-2"></i>
+                            {{ vendeur.email }}
+                          </p>
+                          <p class="mb-1 text-muted small">
+                            <i class="fas fa-user-tag mr-2"></i>
+                            {{ vendeur.userName }}
+                          </p>
+                          <p class="mb-0 text-muted small" *ngIf="vendeur.birthDate">
+                            <i class="fas fa-birthday-cake mr-2"></i>
+                            {{ vendeur.birthDate | date:'dd/MM/yyyy' }}
+                          </p>
+                        </td>
+                        
+                        <!-- Entreprise -->
+                        <td class="align-middle">
+                          <span class="badge badge-info">
+                            {{ vendeur.campanyName || vendeur.companyName || 'Non spécifié' }}
+                          </span>
+                        </td>
+                        
+                        <!-- État -->
+                        <td class="text-center align-middle">
+                          <span class="badge" 
+                                [ngClass]="vendeur.isEnabled ? 'badge-success' : 'badge-danger'">
+                            {{ vendeur.isEnabled ? 'Activé' : 'Désactivé' }}
+                          </span>
+                        </td>
+                        
+                        <!-- Actions -->
+                        <td class="text-center align-middle">
+                          <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-primary"
+                                    (click)="editVendeur(vendeur)"
+                                    title="Modifier">
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            
+                            <button class="btn btn-sm btn-danger ml-1"
+                                    (click)="deleteVendeur(vendeur)"
+                                    title="Supprimer">
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistiques résumées -->
+        <div class="row mt-3">
+          <div class="col-md-6">
+            <div class="card text-white bg-success mb-3">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="card-title">Clients</h6>
+                    <h2 class="mb-0">{{ clients.length }}</h2>
+                  </div>
+                  <i class="fas fa-users fa-2x opacity-50"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card text-white bg-warning mb-3">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="card-title">Vendeurs</h6>
+                    <h2 class="mb-0">{{ vendeurs.length }}</h2>
+                  </div>
+                  <i class="fas fa-store fa-2x opacity-50"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

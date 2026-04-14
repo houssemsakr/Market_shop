@@ -1,0 +1,237 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <a class="navbar-brand" href="/">
+    Market Shop
+  </a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+    aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <!-- Menu gauche -->
+    <ul class="navbar-nav mr-auto">
+     
+
+      <li class="nav-item" [class.active]="isActive('/my-orders')">
+        <a class="nav-link" routerLink="/my-orders">
+           <i class="fas fa-shopping-bag me-1"></i> My Orders</a>
+      </li>
+     
+      <li class="nav-item" [class.active]="isActive('/favory')">
+        <a class="nav-link" routerLink="/favory">
+          <i class="fas fa-heart me-1"></i> My Favory
+        </a>
+      </li>
+      <li class="nav-item" [class.active]="isActive('/about')">
+        <a class="nav-link" routerLink="/about">
+          <i class="fas fa-envelope me-1"></i> Contact Us
+        </a>
+      </li>
+    </ul>
+
+    <!-- Formulaire de recherche -->
+    <form class="form-inline my-2 my-lg-0 mx-3" (submit)="onSearch(searchTerm); $event.preventDefault()">
+      <div class="input-group">
+        <input [(ngModel)]="searchTerm" 
+               name="searchTerm"
+               class="form-control" 
+               type="search" 
+               placeholder="Search products..." 
+               aria-label="Search" 
+               required>
+        <div class="input-group-append">
+          <button class="btn btn-outline-success" type="submit">
+            <fa-icon [icon]="faSearch"></fa-icon>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Bouton Notifications (seulement si connecté) -->
+    <ng-container *ngIf="isLoggedIn">
+      <div class="nav-item dropdown mx-2" #notificationDropdown>
+        <button class="btn btn-outline-light position-relative p-2" 
+                type="button" 
+                id="notificationDropdownBtn"
+                data-toggle="dropdown" 
+                aria-haspopup="true" 
+                aria-expanded="false"
+                (click)="toggleNotifications()"
+                [disabled]="loadingNotifications"
+                [ngClass]="{'has-new-notifications': unreadCount > 0}">
+          <!-- Icône FontAwesome -->
+          <fa-icon [icon]="faBell" size="lg"></fa-icon>
+          
+          <!-- Badge de compteur -->
+          <span *ngIf="unreadCount > 0" 
+                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                style="font-size: 0.65rem; padding: 0.2em 0.4em; min-width: 1.5em;">
+            {{ unreadCount > 99 ? '99+' : unreadCount }}
+            <span class="visually-hidden">unread notifications</span>
+          </span>
+        </button>
+        
+        <!-- Dropdown des notifications -->
+        <div class="dropdown-menu dropdown-menu-right p-0" 
+             aria-labelledby="notificationDropdownBtn"
+             [ngClass]="{'show': showNotifications}"
+             style="width: 400px; max-height: 500px; overflow-y: auto;">
+          
+          <!-- En-tête -->
+          <div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-light">
+            <h6 class="mb-0 font-weight-bold">
+              <fa-icon [icon]="faBell" class="mr-2"></fa-icon>
+              Notifications
+            </h6>
+            <div>
+              <button *ngIf="notifications.length > 0 && unreadCount > 0" 
+                      class="btn btn-sm btn-outline-primary" 
+                      (click)="markAllAsRead()"
+                      title="Marquer toutes comme lues">
+                <fa-icon [icon]="faCheckDouble"></fa-icon>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Chargement -->
+          <div *ngIf="loadingNotifications" class="p-4 text-center">
+            <fa-icon [icon]="faSpinner" [spin]="true" size="2x" class="text-primary"></fa-icon>
+            <p class="mt-2 text-muted">Chargement des notifications...</p>
+          </div>
+
+          <!-- Liste des notifications -->
+          <div *ngIf="!loadingNotifications">
+            <!-- Aucune notification -->
+            <div *ngIf="notifications.length === 0" class="p-4 text-center">
+              <fa-icon [icon]="faBellSlash" size="2x" class="text-muted mb-3"></fa-icon>
+              <p class="text-muted mb-0">Aucune notification</p>
+              <small class="text-muted">Vous serez notifié ici de vos activités</small>
+            </div>
+
+            <!-- Liste des notifications -->
+            <div *ngIf="notifications.length > 0">
+              <div *ngFor="let notif of notifications" 
+                   class="dropdown-item p-3 border-bottom notification-item"
+                   [ngClass]="{'bg-light': !notif.isRead}"
+                   (click)="onNotificationClick(notif)">
+                <div class="d-flex">
+                  <!-- Icône selon le type -->
+                  <div class="mr-3 d-flex align-items-start">
+                    <fa-icon [icon]="getNotificationIcon(notif.type)" 
+                            [ngClass]="'text-' + getNotificationColor(notif.type)"
+                            size="lg"></fa-icon>
+                  </div>
+                  
+                  <!-- Contenu -->
+                  <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <h6 class="mb-1" [ngClass]="{'font-weight-bold': !notif.isRead}">
+                        {{ notif.title }}
+                      </h6>
+                      <small class="text-muted">{{ formatDate(notif.createdAt) }}</small>
+                    </div>
+                    <p class="mb-2 text-muted small">{{ notif.message }}</p>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                      <!-- Badge type -->
+                      <span class="badge" [ngClass]="'bg-' + getNotificationColor(notif.type)">
+                        {{ getTypeDisplayName(notif.type) }}
+                      </span>
+                      
+                      <!-- Numéro de commande -->
+                      <div *ngIf="notif.relatedOrderNumber" class="text-primary small">
+                        <fa-icon [icon]="faReceipt" class="mr-1"></fa-icon>
+                        #{{ notif.relatedOrderNumber }}
+                      </div>
+                    </div>
+                    
+                    <!-- Indicateur non lu -->
+                    <div *ngIf="!notif.isRead" class="mt-2">
+                      <span class="badge bg-warning">
+                        <fa-icon [icon]="faCircle" size="xs"></fa-icon>
+                        Nouveau
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Pied de liste -->
+            <div class="p-3 border-top text-center bg-light">
+              <button class="btn btn-link btn-sm text-primary" 
+                      (click)="viewAllNotifications()">
+                <fa-icon [icon]="faList" class="mr-1"></fa-icon>
+                Voir toutes les notifications
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Bouton Cart - STYLE AVEC PARENTHÈSES -->
+    <a routerLink="/cart">
+      <button type="button" class="btn btn-secondary mx-2 position-relative" title="MyCart">
+        <fa-icon [icon]="faCartShopping"></fa-icon> Cart 
+        <span class="cart-count-badge">
+          ({{ cartItemCount }})
+        </span>
+      </button>
+    </a>
+
+    <!-- Section utilisateur -->
+    <ng-container *ngIf="isLoggedIn; else authButtons">
+      <ul class="navbar-nav mr-2">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown">
+            Welcome {{ fullName || 'User' }}
+          </a>
+          <div class="dropdown-menu" aria-labelledby="userDropdown">
+            <a class="dropdown-item" routerLink="/profile">
+              <fa-icon [icon]="faUser" class="mr-2"></fa-icon>
+              Profile
+            </a>
+            <a class="dropdown-item" (click)="logout()">
+              <fa-icon [icon]="faSignOutAlt" class="mr-2"></fa-icon>
+              Logout
+            </a>
+          </div>
+        </li>
+      </ul>
+      <div class="text-center image-size-small position-relative">
+        <a routerLink="/profile">
+          <img [src]="profileImage" class="rounded-circle" style="width:40px; height:40px"
+            alt="Profile" onError="this.src='assets/admin/img/icon_admin.png'">
+        </a>
+      </div>
+    </ng-container>
+
+    <!-- Boutons Login/SignUp si non connecté -->
+    <ng-template #authButtons>
+      <button class="btn btn-success mx-2" (click)="openLoginModal()">
+        <fa-icon [icon]="faSignInAlt" class="mr-2"></fa-icon>
+        Login
+      </button>
+      <button class="btn btn-success mx-2" (click)="openSignupModal()">
+        <fa-icon [icon]="faUserPlus" class="mr-2"></fa-icon>
+        SignUp
+      </button>
+    </ng-template>
+  </div> <!-- Fin de navbar-collapse -->
+</nav> <!-- Fin de la navbar -->
+
+<!-- LES MODALS (EN DEHORS DE LA NAV) -->
+<app-login #loginModal 
+           (switchToSignupEvent)="openSignupModal()" 
+           (loginSuccess)="onLoginSuccess()">
+</app-login>
+
+<app-signup #signupModal 
+            (switchToLoginEvent)="onSwitchToLogin()">
+</app-signup>
+
+<!-- CONTENU PRINCIPAL (EN DEHORS DE LA NAV) -->
+<main class="container-fluid mt-3">
+  <router-outlet></router-outlet>
+</main>

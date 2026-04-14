@@ -1,0 +1,71 @@
+<div
+  class="modal fade"
+  id="loginModal"
+  #loginModal
+  tabindex="-1"
+  role="dialog"
+  aria-labelledby="loginModal"
+  aria-hidden="true">
+
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: rgb(111 202 203);">
+        <h5 class="modal-title" id="loginModal">Login Here</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" (click)="closeModal()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+          <div class="text-left my-2">
+            <b><label for="loginusername">Username</label></b>
+            <input class="form-control" id="loginusername" name="loginusername" placeholder="Enter Your Username" 
+                   type="text" formControlName="username" required>
+            <div *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched" class="text-danger">
+              <small *ngIf="loginForm.get('username')?.errors?.['required']">Username is required</small>
+              <small *ngIf="loginForm.get('username')?.errors?.['minlength']">Username must be at least 3 characters</small>
+            </div>
+          </div>
+          <div class="text-left my-2">
+            <b><label for="loginpassword">Password</label></b>
+            <div class="input-group">
+              <input class="form-control" id="loginpassword" name="loginpassword" placeholder="Enter Your Password" 
+                     [type]="showPassword ? 'text' : 'password'" formControlName="password" required>
+              <div class="input-group-append">
+                <span class="input-group-text" (click)="togglePassword()" style="cursor: pointer;">
+                  <i class="fa" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                </span>
+              </div>
+            </div>
+            <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="text-danger">
+              <small *ngIf="loginForm.get('password')?.errors?.['required']">Password is required</small>
+              <small *ngIf="loginForm.get('password')?.errors?.['minlength']">Password must be at least 4 characters</small>
+            </div>
+          </div>
+          
+          <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ errorMessage }}
+            <button type="button" class="close" (click)="errorMessage = ''">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          
+          <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ successMessage }}
+            <button type="button" class="close" (click)="successMessage = ''">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          
+          <button type="submit" class="btn btn-success" [disabled]="loginForm.invalid || isLoading">
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm mr-1"></span>
+            Submit
+          </button>
+        </form>
+        <p class="mb-0 mt-1">Don't have an account? 
+          <a href="#" (click)="switchToSignup()" style="cursor: pointer;">Sign up now</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

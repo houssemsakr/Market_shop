@@ -1,0 +1,467 @@
+<!-- order-confirmation.component.html -->
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <!-- En-tête -->
+      <div class="text-center mb-5">
+        <div class="mb-3">
+          <i class="fas fa-check-circle text-success fa-5x"></i>
+        </div>
+        <h1 class="display-5 fw-bold text-success">Commande Confirmée !</h1>
+        <p class="lead">Merci pour votre commande. Elle a été traitée avec succès.</p>
+      </div>
+
+      <!-- Chargement principal -->
+      <div *ngIf="isLoading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+        <p class="mt-3 fs-5">Chargement des détails de votre commande...</p>
+      </div>
+
+      <!-- Erreur principale -->
+      <div *ngIf="errorMessage && !isLoading" class="alert alert-danger alert-dismissible fade show">
+        <div class="d-flex align-items-center">
+          <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+          <div>
+            <h5 class="alert-heading mb-1">Erreur</h5>
+            <p class="mb-0">{{ errorMessage }}</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- Détails de la commande -->
+      <div *ngIf="order && !isLoading" class="mb-5">
+        <!-- Carte de confirmation -->
+        <div class="card shadow-lg mb-4 border-success">
+          <div class="card-header bg-success text-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">
+                <i class="fas fa-receipt me-2"></i>
+                Confirmation de commande #{{ order.id }}
+              </h5>
+              <button class="btn btn-sm btn-outline-light" (click)="copyOrderNumber()" title="Copier le numéro">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <h6 class="fw-bold text-primary mb-3">
+                  <i class="fas fa-info-circle me-2"></i>Informations de commande
+                </h6>
+                <ul class="list-unstyled">
+                  <li class="mb-2">
+                    <strong class="text-muted">Numéro :</strong>
+                    <span class="ms-2 fw-semibold">#{{ order.id }}</span>
+                  </li>
+                  <li class="mb-2">
+                    <strong class="text-muted">Statut :</strong>
+                    <span class="ms-2 badge" [ngClass]="getStatusBadgeClass(order.status)">
+                      {{ getOrderStatusFrench(order.status) }}
+                    </span>
+                  </li>
+                  <li class="mb-2">
+                    <strong class="text-muted">Total :</strong>
+                    <span class="ms-2 fw-bold fs-5 text-primary">
+                      {{ formatCurrency(getOrderTotal()) }}
+                    </span>
+                  </li>
+                  <li class="mb-2">
+                    <strong class="text-muted">Articles :</strong>
+                    <span class="ms-2">{{ getTotalItems() }} produit(s)</span>
+                  </li>
+                  <li class="mb-2">
+                    <strong class="text-muted">Client :</strong>
+                    <span class="ms-2">{{ order.client?.fullName || 'Client #' + order.clientId }}</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-md-6">
+                <h6 class="fw-bold text-primary mb-3">
+                  <i class="fas fa-truck me-2"></i>Adresse de livraison
+                </h6>
+                <ul class="list-unstyled">
+                  <li class="mb-2">
+                    <strong class="text-muted">Ville :</strong>
+                    <span class="ms-2">{{ order.city || 'Non spécifiée' }}</span>
+                  </li>
+                  <li class="mb-2">
+                    <strong class="text-muted">Quartier :</strong>
+                    <span class="ms-2">{{ order.neighborhood || 'Non spécifié' }}</span>
+                  </li>
+                  <li class="mb-2">
+                    <strong class="text-muted">Code postal :</strong>
+                    <span class="ms-2">{{ order.post || 'Non spécifié' }}</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Articles commandés -->
+        <div class="card shadow mb-4">
+          <div class="card-header bg-light py-3">
+            <h5 class="mb-0 fw-bold">
+              <i class="fas fa-shopping-bag me-2"></i>Articles commandés
+            </h5>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-4">Produit</th>
+                    <th class="text-center">Prix unitaire</th>
+                    <th class="text-center">Quantité</th>
+                    <th class="text-center">Sous-total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of order.items; let i = index" 
+                      [class.bg-light]="i % 2 === 0">
+                    <td class="ps-4">
+                      <div class="fw-semibold">{{ item.productName }}</div>
+                      <div class="text-muted small">Référence: {{ item.productId }}</div>
+                    </td>
+                    <td class="text-center align-middle">
+                      {{ formatCurrency(item.unitPrice) }}
+                    </td>
+                    <td class="text-center align-middle">
+                      <span class="badge bg-primary rounded-pill px-3 py-2">
+                        {{ item.quantity }}
+                      </span>
+                    </td>
+                    <td class="text-center align-middle fw-bold">
+                      {{ formatCurrency(item.unitPrice * item.quantity) }}
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot class="table-light">
+                  <tr>
+                    <td colspan="3" class="text-end fw-bold pe-4">
+                      <div class="pt-3">Total général</div>
+                    </td>
+                    <td class="text-center align-middle">
+                      <div class="fw-bold fs-4 text-primary pt-2">
+                        {{ formatCurrency(getOrderTotal()) }}
+                      </div>
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Facture -->
+        <div class="facture-section mt-5">
+          <!-- Titre de section -->
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold">
+              <i class="fas fa-file-invoice text-primary me-2"></i>
+              Facture
+            </h3>
+            
+            <!-- Message de succès téléchargement -->
+            <div *ngIf="downloadSuccess" class="alert alert-success alert-dismissible fade show py-2" role="alert">
+              <div class="d-flex align-items-center">
+                <i class="fas fa-check-circle me-2"></i>
+                <span>Facture téléchargée avec succès !</span>
+              </div>
+              <button type="button" class="btn-close btn-sm" (click)="downloadSuccess = false"></button>
+            </div>
+          </div>
+          
+          <!-- Carte principale de la facture -->
+          <div class="card shadow-lg border-primary">
+            <div class="card-header bg-primary text-white py-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h5 class="mb-0">
+                    <i class="fas fa-receipt me-2"></i>
+                    Facture #{{ facture?.numeroFacture || 'En attente...' }}
+                  </h5>
+                  <small *ngIf="facture" class="opacity-75">
+                    Générée le {{ formatDate(facture.dateFacturation) }}
+                  </small>
+                </div>
+                <div *ngIf="facture" class="badge bg-light text-dark fs-6 px-3 py-2">
+                  {{ formatCurrency(facture.montantTTC) }}
+                </div>
+              </div>
+            </div>
+            
+            <div class="card-body">
+              <!-- Chargement de la facture -->
+              <div *ngIf="isLoadingFacture" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Chargement...</span>
+                </div>
+                <p class="mt-3 text-muted">Préparation de votre facture...</p>
+              </div>
+              
+              <!-- Erreur de facture -->
+              <div *ngIf="factureError && !isLoadingFacture" class="alert alert-warning">
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-exclamation-triangle me-3 fs-4"></i>
+                  <div>
+                    <strong>Attention :</strong> {{ factureError }}
+                  </div>
+                </div>
+                <button *ngIf="orderId && !hasFacture" class="btn btn-sm btn-outline-primary mt-2" 
+                        (click)="generateFacture()"
+                        [disabled]="isLoadingFacture">
+                  <i class="fas fa-magic me-1"></i>
+                  Générer la facture
+                </button>
+              </div>
+              
+              <!-- Détails de la facture -->
+              <div *ngIf="facture && !isLoadingFacture">
+                <!-- Informations principales -->
+                <div class="row mb-4">
+                  <div class="col-md-6">
+                    <h6 class="fw-bold text-primary mb-3">
+                      <i class="fas fa-info-circle me-2"></i>
+                      Informations de facturation
+                    </h6>
+                    <div class="ps-3">
+                      <div class="mb-2">
+                        <strong class="text-muted">Numéro :</strong>
+                        <span class="ms-2 fw-semibold">
+                          {{ facture.numeroFacture }}
+                          <button class="btn btn-sm btn-outline-secondary ms-2" 
+                                  (click)="copyFactureNumber()"
+                                  title="Copier le numéro">
+                            <i class="fas fa-copy"></i>
+                          </button>
+                        </span>
+                      </div>
+                      <div class="mb-2">
+                        <strong class="text-muted">Date :</strong>
+                        <span class="ms-2">{{ formatDate(facture.dateFacturation) }}</span>
+                      </div>
+                      <div class="mb-2">
+                        <strong class="text-muted">Échéance :</strong>
+                        <span class="ms-2">{{ formatDate(facture.dateEcheance) }}</span>
+                      </div>
+                      <div class="mb-2">
+                        <strong class="text-muted">Statut :</strong>
+                        <span class="ms-2 badge" 
+                              [ngClass]="getStatusBadgeClass(facture.statut)">
+                          {{ getFactureStatusFrench(facture.statut) }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="col-md-6">
+                    <h6 class="fw-bold text-primary mb-3">
+                      <i class="fas fa-money-bill-wave me-2"></i>
+                      Détails des montants
+                    </h6>
+                    <div class="ps-3">
+                      <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Montant HT :</span>
+                        <span class="fw-semibold">{{ formatCurrency(facture.montantHT) }}</span>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">TVA (20%) :</span>
+                        <span class="fw-semibold text-success">{{ formatCurrency(facture.montantTVA) }}</span>
+                      </div>
+                      <hr class="my-2">
+                      <div class="d-flex justify-content-between fw-bold fs-5 text-primary">
+                        <span>Total TTC :</span>
+                        <span>{{ formatCurrency(facture.montantTTC) }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Client -->
+                <div class="bg-light p-3 rounded mb-4">
+                  <h6 class="fw-bold text-primary mb-2">
+                    <i class="fas fa-user me-2"></i>
+                    Client
+                  </h6>
+                  <p class="mb-1 fw-semibold">{{ facture.clientNom }}</p>
+                  <p class="text-muted small mb-0">
+                    <i class="fas fa-link me-1"></i>
+                    Référence commande : {{ facture.commandeReference }}
+                  </p>
+                </div>
+                
+                <!-- Boutons d'action -->
+                <div class="action-buttons mt-4 pt-3 border-top">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <!-- Bouton principal de téléchargement -->
+                      <button class="btn btn-success w-100 py-3" 
+                              (click)="downloadFacture()"
+                              [disabled]="isDownloading || !facture">
+                        <div class="d-flex align-items-center justify-content-center">
+                          <div *ngIf="!isDownloading">
+                            <i class="fas fa-download me-2"></i>
+                            <span class="fw-bold">Télécharger la facture PDF</span>
+                          </div>
+                          <div *ngIf="isDownloading">
+                            <div class="spinner-border spinner-border-sm me-2" role="status">
+                              <span class="visually-hidden">Chargement...</span>
+                            </div>
+                            <span>Préparation du téléchargement...</span>
+                          </div>
+                        </div>
+                        <small class="d-block mt-1 opacity-75">
+                          Format PDF - Taille optimisée pour l'impression
+                        </small>
+                      </button>
+                    </div>
+                    
+                    <div class="col-md-3">
+                      <!-- Bouton pour visualiser -->
+                      <button class="btn btn-outline-primary w-100 py-3" 
+                              (click)="viewFactureOnline()"
+                              [disabled]="!facture">
+                        <i class="fas fa-eye me-2"></i>
+                        Visualiser
+                      </button>
+                    </div>
+                    
+                    <div class="col-md-3">
+                      <!-- Bouton pour rafraîchir -->
+                      <button class="btn btn-outline-secondary w-100 py-3" 
+                              (click)="refreshFacture()"
+                              [disabled]="isLoadingFacture">
+                        <i class="fas fa-redo me-2"></i>
+                        Rafraîchir
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Informations supplémentaires -->
+                  <div class="mt-3">
+                    <div class="alert alert-info mb-0">
+                      <div class="d-flex align-items-start">
+                        <i class="fas fa-info-circle me-2 mt-1"></i>
+                        <div>
+                          <small class="d-block">
+                            <strong>Votre facture contient :</strong>
+                          </small>
+                          <small class="d-block">
+                            ✓ Détails complets de la commande
+                          </small>
+                          <small class="d-block">
+                            ✓ Informations de facturation
+                          </small>
+                          <small class="d-block">
+                            ✓ TVA détaillée
+                          </small>
+                          <small class="d-block">
+                            ✓ Numéro de facture unique
+                          </small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Si pas de facture disponible -->
+        <div *ngIf="!isLoadingFacture && !facture && !factureError && !hasFacture" class="card mt-5 border-warning">
+          <div class="card-body text-center py-5">
+            <i class="fas fa-file-invoice fa-3x text-warning mb-3"></i>
+            <h4 class="text-warning mb-3">Facture non disponible</h4>
+            <p class="text-muted mb-4">
+              La facture pour cette commande n'a pas encore été générée.
+              Vous pouvez la générer maintenant.
+            </p>
+            <button *ngIf="orderId" class="btn btn-primary btn-lg" (click)="generateFacture()"
+                    [disabled]="isLoadingFacture">
+              <i class="fas fa-plus-circle me-2"></i>
+              Générer la facture maintenant
+            </button>
+            <p class="text-muted small mt-3">
+              La génération prend généralement quelques secondes.
+            </p>
+          </div>
+        </div>
+
+        <!-- Informations importantes -->
+        <div class="alert alert-info mt-4">
+          <h6 class="fw-bold">
+            <i class="fas fa-info-circle me-2"></i>Informations importantes
+          </h6>
+          <div class="row">
+            <div class="col-md-6">
+              <ul class="mb-0">
+                <li>Un email de confirmation vous a été envoyé</li>
+                <li>Vous pouvez suivre votre commande dans la section "Mes commandes"</li>
+                <li>Pour toute question, contactez notre service client</li>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <ul class="mb-0">
+                <li>Numéro de suivi : <strong>#ORD{{ order.id | number:'3.0' }}</strong></li>
+                <li>Date de la commande : <strong>{{ formatDateTime(order.orderDate) }}</strong></li>
+                <li>Statut actuel : <strong>{{ getOrderStatusFrench(order.status) }}</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+          <button class="btn btn-primary me-md-2 px-4 py-2" (click)="continueShopping()">
+            <i class="fas fa-shopping-cart me-2"></i>
+            Continuer les achats
+          </button>
+          <button class="btn btn-outline-success me-md-2 px-4 py-2" (click)="viewOrders()">
+            <i class="fas fa-list me-2"></i>
+            Voir mes commandes
+          </button>
+          <button class="btn btn-outline-secondary px-4 py-2 no-print" (click)="printInvoice()">
+            <i class="fas fa-print me-2"></i>
+            Imprimer cette page
+          </button>
+        </div>
+
+        <!-- Note -->
+        <div class="text-center mt-4 pt-3 border-top">
+          <p class="text-muted small">
+            <i class="fas fa-clock me-1"></i>
+            Vous recevrez un email lorsque votre commande sera expédiée.
+          </p>
+          <p class="text-muted small">
+            <i class="fas fa-phone me-1"></i>
+            Service client : 24h/24 au 01 23 45 67 89
+          </p>
+        </div>
+      </div>
+
+      <!-- Si pas d'ID de commande -->
+      <div *ngIf="!orderId && !isLoading" class="text-center">
+        <div class="alert alert-warning">
+          <div class="d-flex align-items-center justify-content-center mb-3">
+            <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+            <div>
+              <h4 class="mb-1">Commande non trouvée</h4>
+              <p class="mb-0">La commande que vous recherchez n'existe pas ou a expiré.</p>
+            </div>
+          </div>
+          <button class="btn btn-primary" routerLink="/">
+            <i class="fas fa-home me-2"></i>
+            Retour à l'accueil
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

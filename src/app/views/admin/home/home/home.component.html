@@ -1,0 +1,211 @@
+<div class="container-fluid full-height-container">
+  <div class="col-lg-12 h-100">
+    <div class="row h-100 g-3">
+
+      <!-- En-tête des notifications -->
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white border-0 py-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h1 class="h4 mb-0">
+                  <i class="bi bi-bell me-2"></i>
+                  Notifications
+                  <span *ngIf="unreadCount > 0" class="badge bg-danger ms-2">
+                    {{unreadCount}}
+                  </span>
+                </h1>
+                <p class="text-muted mb-0">Gérez vos notifications ici</p>
+              </div>
+              
+              <div class="d-flex gap-2">
+                <button *ngIf="unreadCount > 0" 
+                        class="btn btn-outline-primary btn-sm"
+                        (click)="markAllAsRead()">
+                  <i class="bi bi-check-all me-1"></i>
+                  Tout marquer comme lu
+                </button>
+                
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-secondary" 
+                          [class.active]="activeFilter === 'all'"
+                          (click)="filterNotifications('all')">
+                    Toutes
+                  </button>
+                  <button class="btn btn-outline-secondary" 
+                          [class.active]="activeFilter === 'unread'"
+                          (click)="filterNotifications('unread')">
+                    Non lues
+                  </button>
+                  <button class="btn btn-outline-secondary" 
+                          [class.active]="activeFilter === 'read'"
+                          (click)="filterNotifications('read')">
+                    Lues
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenu des notifications -->
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-body p-0">
+            
+            <!-- Chargement -->
+            <div *ngIf="loading" class="text-center py-5">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Chargement...</span>
+              </div>
+              <p class="mt-2 text-muted">Chargement des notifications...</p>
+            </div>
+
+            <!-- Erreur -->
+            <div *ngIf="!loading && errorMessage" class="alert alert-danger m-3">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              {{errorMessage}}
+              <button class="btn btn-sm btn-outline-danger ms-3" (click)="loadNotifications()">
+                Réessayer
+              </button>
+            </div>
+
+            <!-- Aucune notification -->
+            <div *ngIf="!loading && !errorMessage && filteredNotifications.length === 0" 
+                 class="text-center py-5">
+              <div class="mb-3">
+                <i class="bi bi-bell-slash text-muted" style="font-size: 3rem;"></i>
+              </div>
+              <h4 class="text-muted">Aucune notification</h4>
+              <p class="text-muted">Vous n'avez pas encore de notifications.</p>
+            </div>
+
+            <!-- Liste des notifications -->
+            <div *ngIf="!loading && !errorMessage && filteredNotifications.length > 0">
+              <div class="list-group list-group-flush">
+                <div *ngFor="let notification of filteredNotifications" 
+                     class="list-group-item list-group-item-action border-0 py-3 px-4"
+                     [class.bg-light]="!notification.isRead"
+                     (click)="markAsRead(notification)"
+                     style="cursor: pointer;">
+                  
+                  <div class="d-flex align-items-start">
+                    <!-- Icône -->
+                    <div class="me-3 mt-1">
+                      <span class="badge bg-{{getColor(notification.type)}} p-2">
+                        <i class="{{getIcon(notification.type)}}" style="font-size: 1.2rem;"></i>
+                      </span>
+                    </div>
+
+                    <!-- Contenu -->
+                    <div class="flex-grow-1">
+                      <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                          <!-- Titre principal -->
+                          <h5 class="mb-2" [class.fw-bold]="!notification.isRead">
+                            {{notification.title}}
+                          </h5>
+                          
+                          <!-- Message personnalisé -->
+                          <div class="mb-3">
+                            <!-- Notification de commande -->
+                            <div *ngIf="notification.type === 'ORDER'">
+                              <p class="mb-1">
+                                <strong class="text-primary">{{getUserDisplayName(notification)}}</strong> 
+                                a créé une commande 
+                                <span *ngIf="notification.relatedOrderNumber" class="fw-bold text-dark">
+                                  #{{notification.relatedOrderNumber}}
+                                </span>
+                              </p>
+                             
+                            </div>
+                            
+                            <!-- Notification de paiement -->
+                            <div *ngIf="notification.type === 'PAYMENT'">
+                              <p class="mb-1">
+                                <strong class="text-success">{{getUserDisplayName(notification)}}</strong> 
+                                a effectué un paiement 
+                                <span *ngIf="notification.relatedOrderNumber" class="fw-bold">
+                                  pour la commande #{{notification.relatedOrderNumber}}
+                                </span>
+                              </p>
+                             
+                            </div>
+                            
+                            <!-- Autres types de notifications -->
+                          
+                          </div>
+                          
+                          <!-- Informations supplémentaires -->
+                          <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                            <!-- Date de création -->
+                            <small class="text-muted">
+                              <i class="bi bi-calendar3 me-1"></i>
+                              Date de création : {{formatDateTime(notification.createdAt)}}
+                            </small>
+                            
+                            <span class="text-muted mx-1">•</span>
+                            
+                            <!-- Type de notification -->
+                            <span class="badge bg-{{getColor(notification.type)}}">
+                              {{getTypeDisplayName(notification.type)}}
+                            </span>
+                            
+                            <!-- Statut non lu -->
+                            <span *ngIf="!notification.isRead" 
+                                  class="badge bg-danger">
+                              <i class="bi bi-circle-fill me-1"></i>
+                              Non lu
+                            </span>
+                            
+                            <!-- Numéro de commande si disponible -->
+                            <span *ngIf="notification.relatedOrderNumber" 
+                                  class="badge bg-info text-dark">
+                              <i class="bi bi-receipt me-1"></i>
+                              Commande #{{notification.relatedOrderNumber}}
+                            </span>
+                          </div>
+                        </div>
+
+                        <!-- Bouton de suppression -->
+                        <button class="btn btn-link text-danger p-0 ms-2"
+                                (click)="deleteNotification(notification.id, $event)"
+                                title="Supprimer">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                      
+                      <!-- Actions et infos supplémentaires -->
+                      <div class="d-flex justify-content-between align-items-center mt-3">
+                        <!-- Lien vers les détails -->
+                        <div *ngIf="notification.link" class="mt-2">
+                          <a [href]="notification.link" 
+                             class="btn btn-outline-primary btn-sm"
+                             target="_blank">
+                            <i class="bi bi-eye me-1"></i>
+                            Voir les détails
+                          </a>
+                        </div>
+                        
+                        <!-- Temps relatif -->
+                        <div class="text-muted">
+                          <small>
+                            <i class="bi bi-clock me-1"></i>
+                            {{formatRelativeTime(notification.createdAt)}}
+                          </small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<header class="header" id="header">
+    <div class="header__toggle" (click)="toggleNavbar()">
+        <i class='bx bx-menu' id="header-toggle"></i>
+    </div>
+    
+    <div class="header__user-info">
+        <div class="user-details">
+            <div class="user-name">{{username || 'Admin'}}</div>
+            <div class="user-role">Administrator</div>
+        </div>
+        <div class="header__img">
+            <img src="assets/admin/img/admin.jpg" alt="Profile">
+        </div>
+    <button class="btn btn-danger" (click)="logout()">
+  Déconnexion
+</button>
+
+
+    </div>
+</header>
+
+<div class="main-container">
+    <nav class="l-navbar" id="nav-bar" [class.show]="isNavbarVisible" [class.body-pd]="isNavbarVisible">
+        <div class="nav">
+            <div class="nav__header">
+                <a routerLink="/vendor/dashboard" class="nav__logo">
+                    <i class='bx bx-capsule nav__logo-icon'></i>
+                    <span class="nav__logo-name">Market Shop</span>
+                </a>
+            </div>
+
+            <div class="nav__menu">
+                <div class="nav__section">
+                    <div class="nav__section-title">Main Menu</div>
+                    <div class="nav__list">
+                          <a routerLink="dashboard" class="nav__link" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+                            <i class='bx bx-home nav__icon'></i>
+                            <span class="nav__name">Dashboard</span>
+                        </a>
+                        <a routerLink="notification" class="nav__link" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+                            <i class='bx bx-home nav__icon'></i>
+                            <span class="nav__name">Notifications</span>
+                        </a>
+                        <a routerLink="orders" class="nav__link" routerLinkActive="active">
+                            <i class='bx bx-cart-alt nav__icon'></i>
+                            <span class="nav__name">Orders</span>
+                        </a>
+                        <a routerLink="categorie" class="nav__link" routerLinkActive="active">
+                            <i class='bx bx-category-alt nav__icon'></i>
+                            <span class="nav__name">Categories</span>
+                        </a>
+                        <a routerLink="products" class="nav__link" routerLinkActive="active">
+                            <i class='bx bx-food-menu nav__icon'></i>
+                            <span class="nav__name">Products</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="content-wrapper">
+            <!-- Zone délimitée pour afficher les pages -->
+            <div class="page-container">
+                <router-outlet></router-outlet>
+            </div>
+        </div>
+
+        <footer class="content-footer">
+            <p>&copy; 2024 Market Shop Admin Panel. All rights reserved.</p>
+        </footer>
+    </main>
+</div>
+
+<!-- Modal de confirmation de déconnexion -->
+<div class="logout-modal" *ngIf="showLogoutModal">
+    <div class="logout-modal-content">
+        <h3>Déconnexion</h3>
+        <p>Êtes-vous sûr de vouloir vous déconnecter ?</p>
+        <div class="logout-modal-buttons">
+            <button class="logout-confirm-btn" (click)="confirmLogout()">Oui, me déconnecter</button>
+            <button class="logout-cancel-btn" (click)="cancelLogout()">Annuler</button>
+        </div>
+    </div>
+</div>

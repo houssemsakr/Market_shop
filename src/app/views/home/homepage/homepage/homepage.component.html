@@ -1,0 +1,272 @@
+<!-- Sidebar et conteneur principal -->
+<div class="container-fluid my-3 mb-5">
+  <div class="row">
+    <!-- Sidebar des catégories -->
+    <div class="col-lg-2 col-md-3 mb-4">
+      <div class="sidebar-categories bg-light p-3 rounded">
+        <!-- Titre du sidebar -->
+        
+
+        <!-- Lien "All Products" par défaut -->
+        <div class="category-item mb-2">
+          <a href="javascript:void(0)" 
+             (click)="showAllProducts()"
+             class="category-link d-block p-2 rounded"
+             [class.active]="selectedCategoryId === null && !searchTerm">
+            <i class="fas fa-boxes me-2"></i>
+            <strong>All Products</strong>
+          </a>
+        </div>
+
+        <!-- Séparateur -->
+        <hr class="my-3">
+
+        <!-- Liste des catégories -->
+        <h6 class="text-muted mb-3">CATEGORIES</h6>
+        
+        <!-- Loading State pour les catégories -->
+        <div *ngIf="isLoadingCategories" class="text-center py-3">
+          <div class="spinner-border spinner-border-sm text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+
+        <!-- Liste des catégories -->
+        <div *ngIf="!isLoadingCategories">
+          <div *ngFor="let category of categories" 
+               class="category-item mb-2">
+            <a href="javascript:void(0)" 
+               (click)="filterByCategory(category.id)"
+               class="category-link d-block p-2 rounded"
+               [class.active]="selectedCategoryId === category.id && !searchTerm">
+              <i class="fas fa-tag me-2"></i>
+              {{ category.name }}
+            </a>
+          </div>
+        </div>
+
+        <!-- Message si pas de catégories -->
+        <div *ngIf="!isLoadingCategories && categories.length === 0" class="text-center">
+          <p class="text-muted small">No categories available</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section principale des produits -->
+    <div class="col-lg-10 col-md-9">
+      <!-- Résultats de recherche -->
+      <div *ngIf="searchTerm" class="row mb-4">
+        <div class="col-12">
+          <div class="alert alert-info">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <i class="fas fa-search me-2"></i>
+                <strong>Search Results for:</strong> "{{ searchTerm }}"
+                <span class="badge bg-primary ms-2">{{ filteredProducts.length }} product(s) found</span>
+              </div>
+              <button class="btn btn-sm btn-outline-secondary" (click)="clearSearch()">
+                <i class="fas fa-times me-1"></i> Clear Search
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    
+
+      <!-- Loading State pour les produits -->
+      <div *ngIf="isLoadingProducts" class="text-center my-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2">Loading products...</p>
+      </div>
+
+      <!-- Grille des produits -->
+      <div *ngIf="!isLoadingProducts" class="row">
+        <!-- Si aucun produit n'est trouvé -->
+        <div *ngIf="filteredProducts.length === 0" class="col-12 text-center my-5">
+          <div class="alert alert-info">
+            <h4>No products found</h4>
+            <p *ngIf="searchTerm">
+              No products found for "<strong>{{ searchTerm }}</strong>".
+              <br>
+              <button class="btn btn-link p-0" (click)="showAllProducts()">
+                View all products
+              </button>
+            </p>
+            <p *ngIf="selectedCategoryId && !searchTerm">
+              No products available in the "{{ selectedCategoryName }}" category.
+            </p>
+            <p *ngIf="!selectedCategoryId && !searchTerm">
+              No products available at the moment.
+            </p>
+          </div>
+        </div>
+
+        <!-- Affichage des produits -->
+        <div *ngFor="let product of filteredProducts" class="col-lg-3 col-md-4 col-sm-6 mb-4">
+          <div class="card h-100 product-card">
+            <!-- En-tête de la carte avec bouton cœur -->
+            <div class="card-header position-relative" style="background: transparent; border-bottom: 0; padding: 10px 15px;">
+              <!-- Bouton cœur favori - aligné à droite -->
+              <div class="d-flex justify-content-end">
+                <button class="btn btn-link favori-btn"
+                        (click)="toggleFavori(product)"
+                        [disabled]="getProcessingState(product.id)"
+                        [attr.aria-label]="isProductInFavoris(product.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                        style="padding: 5px 8px; margin: -5px -8px;">
+                  <i class="fas fa-heart fa-lg"
+                     [class.text-danger]="isProductInFavoris(product.id)"
+                     [class.text-muted]="!isProductInFavoris(product.id)"
+                     [class.fa-spin]="getProcessingState(product.id)"
+                     style="transition: all 0.3s ease;">
+                  </i>
+                </button>
+              </div>
+            </div>
+            
+            <!-- Image du produit -->
+            <div class="px-3 pt-0">
+              <img [src]="getProductImageSrc(product)" 
+                   class="card-img-top rounded" 
+                   [alt]="product.name" 
+                   style="height: 200px; object-fit: cover; width: 100%;"
+                   (error)="onImageError($event)">
+            </div>
+            
+            <!-- Corps de la carte -->
+            <div class="card-body d-flex flex-column pt-0">
+              <!-- Nom du produit -->
+              <h5 class="card-title product-title mb-2">
+                <a [routerLink]="['/product', product.id]" class="text-dark text-decoration-none">
+                  <!-- Mise en évidence du terme de recherche dans le nom -->
+                  <span *ngIf="searchTerm" [innerHTML]="highlightSearchTerm(product.name)"></span>
+                  <span *ngIf="!searchTerm">
+                    {{ (product.name || 'Unnamed Product') | slice:0:30 }}
+                    {{ product.name && product.name.length > 30 ? '...' : '' }}
+                  </span>
+                </a>
+              </h5>
+              
+              <!-- Prix du produit -->
+              <div class="product-price mb-3">
+                <span class="h6 " style=" color: red;">
+                  ${{ product.price | number:'1.2-2' }}
+                </span>
+              
+              </div>
+
+              <!-- Description courte -->
+              <p class="card-text text-muted small flex-grow-1 mb-3">
+                <!-- Mise en évidence du terme de recherche dans la description -->
+                <span *ngIf="searchTerm" [innerHTML]="highlightSearchTerm(product.description || 'No description available', 60)"></span>
+                <span *ngIf="!searchTerm">
+                  {{ (product.description || 'No description available') | slice:0:60 }}...
+                </span>
+              </p>
+
+              <!-- Boutons d'action avec système Add to Cart / Go to Cart -->
+              <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                <!-- Vérifier si le produit est dans le panier -->
+                <div *ngIf="product.id && !isProductInCart(product.id); else inCartTemplate">
+                  <button type="button" 
+                          (click)="addToCart(product)" 
+                          class="btn btn-primary btn-sm"
+                          [disabled]="!product.inStock"
+                          style="min-width: 90px;">
+                    <i class="fas fa-cart-plus me-1"></i> Add
+                  </button>
+                </div>
+                <ng-template #inCartTemplate>
+                  <a routerLink="/cart" class="text-decoration-none">
+                    <button class="btn btn-success btn-sm" style="min-width: 90px;">
+                      <i class="fas fa-shopping-cart me-1"></i> In Cart
+                    </button>
+                  </a>
+                </ng-template>
+                
+                <!-- Quick View Button -->
+                <a *ngIf="product.id" [routerLink]="['/product', product.id]" class="text-decoration-none">
+                  <button class="btn btn-outline-primary btn-sm" style="min-width: 90px;">
+                    <i class="fas fa-eye me-1"></i> View
+                  </button>
+                </a>
+              </div>
+            </div>
+            
+            <!-- État du stock -->
+            <div class="card-footer bg-transparent border-top-0 pt-0">
+              <small [class]="product.inStock ? 'text-success' : 'text-danger'">
+                <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i>
+                {{ product.inStock ? 'In Stock' : 'Out of Stock' }}
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Login Modal (si nécessaire) -->
+<div *ngIf="showLoginModal" class="modal fade show" style="display: block; background-color: rgba(0,0,0,0.5);" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-info text-white">
+        <h5 class="modal-title">
+          <i class="fas fa-info-circle me-2"></i>
+          Panier temporaire
+        </h5>
+        <button type="button" class="close text-white" (click)="closeLoginModal()" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      
+      <div class="modal-body text-center">
+        <div class="mb-4">
+          <i class="fas fa-shopping-cart fa-4x text-primary mb-3"></i>
+          <h4 class="text-success">Produit ajouté !</h4>
+          <p class="mt-3">{{ loginMessage }}</p>
+        </div>
+        
+        <div class="alert alert-warning">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          <strong>Information importante :</strong>
+          <small class="d-block mt-1">
+            Votre panier est temporaire. Il sera perdu si vous quittez le site ou videz le cache.
+          </small>
+        </div>
+        
+        <div class="alert alert-info">
+          <i class="fas fa-lightbulb me-2"></i>
+          <strong>Conseil :</strong>
+          <small class="d-block mt-1">
+            Créez un compte gratuit pour sauvegarder votre panier, voir votre historique d'achats et profiter d'offres spéciales.
+          </small>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeLoginModal()">
+          <i class="fas fa-shopping-bag me-2"></i>
+          Continuer mes achats
+        </button>
+        
+        <div>
+          <button type="button" class="btn btn-primary me-2" (click)="redirectToLogin()">
+            <i class="fas fa-sign-in-alt me-2"></i>
+            Se connecter
+          </button>
+          <button type="button" class="btn btn-success" (click)="redirectToSignup()">
+            <i class="fas fa-user-plus me-2"></i>
+            Créer un compte
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal backdrop -->
+<div *ngIf="showLoginModal" class="modal-backdrop fade show"></div>

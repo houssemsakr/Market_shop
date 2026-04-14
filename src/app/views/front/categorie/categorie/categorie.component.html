@@ -1,0 +1,271 @@
+<div class="container-fluid full-height-container">
+  <div class="col-lg-12 h-100">
+    <div class="row h-100 g-3"> <!-- Ajout de g-3 pour espacement entre colonnes -->
+      <!-- Messages de succès/erreur -->
+      <div class="col-12 mb-2">
+        <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+          <i class="fas fa-check-circle mr-2"></i>
+          {{ successMessage }}
+          <button type="button" class="close" (click)="successMessage = ''">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="fas fa-exclamation-circle mr-2"></i>
+          {{ errorMessage }}
+          <button type="button" class="close" (click)="errorMessage = ''">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Indicateur de chargement -->
+      <div *ngIf="isLoading" class="col-12 text-center d-flex align-items-center justify-content-center h-100">
+        <div class="spinner-border text-primary" role="status">
+          <span class="sr-only">Chargement...</span>
+        </div>
+        <p class="mt-2">Chargement en cours...</p>
+      </div>
+
+      <!-- FORM Panel -->
+      <div class="col-md-4 h-100" *ngIf="!isLoading">
+        <form (ngSubmit)="createCategory()" enctype="multipart/form-data" class="h-100">
+          <div class="card h-100">
+            <div class="card-header" style="background-color: rgb(111 202 203); color: white;">
+              <i class="fas fa-plus-circle mr-2"></i>
+              Créer une nouvelle catégorie
+            </div>
+
+            <div class="card-body">
+              <div class="form-group mb-1">
+                <label class="font-weight-bold">Nom de la catégorie:</label>
+                <input type="text" class="form-control"
+                       [(ngModel)]="newCategory.name"
+                       name="name" required
+                       placeholder="Entrez le nom de la catégorie">
+                <small class="form-text text-muted">Le nom est obligatoire</small>
+              </div>
+
+              <div class="form-group mb-1">
+                <label class="font-weight-bold">Description:</label>
+                <textarea class="form-control"
+                          [(ngModel)]="newCategory.description"
+                          name="description" 
+                          rows="3"
+                          placeholder="Entrez la description de la catégorie"></textarea>
+              </div>
+
+              <div class="form-group mb-1">
+                <label class="font-weight-bold">Image de la catégorie</label>
+                <div class="custom-file">
+                  <input type="file" class="custom-file-input"
+                         id="categoryImage"
+                         (change)="onFileSelected($event)"
+                         accept=".jpg,.jpeg,.png">
+                  <label class="custom-file-label" for="categoryImage">
+                    {{ selectedFile ? selectedFile.name : 'Choisir un fichier' }}
+                  </label>
+                </div>
+                <small class="form-text text-muted">
+                  Formats acceptés: JPG, JPEG, PNG (max 5MB)
+                </small>
+                
+                <!-- Aperçu de l'image -->
+                <div *ngIf="newCategory.image && newCategory.image.startsWith('data:')" class="mt-2">
+                  <p class="mb-1"><small>Aperçu:</small></p>
+                  <img [src]="newCategory.image" 
+                       class="img-thumbnail" 
+                       style="max-width: 150px; max-height: 150px;">
+                </div>
+              </div>
+            </div>
+
+            <div class="card-footer text-center">
+              <button type="submit" class="btn btn-primary" [disabled]="isLoading" style="height: 45px;">
+                <i class="fas fa-save ml-1"></i>
+                {{ isLoading ? 'Création...' : 'Créer ' }}
+              </button>
+              <button type="button" class="btn btn-secondary" (click)="resetForm()">
+                <i class="fas fa-times mr-1"></i>
+                Annuler
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <!-- FORM Panel -->
+
+      <!-- TABLE Panel -->
+      <div class="col-md-8 h-100" *ngIf="!isLoading">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgb(111 202 203); color: white;">
+            <div>
+              <i class="fas fa-list mr-2"></i>
+              Liste des catégories
+            </div>
+            <span class="badge badge-light">{{ categories.length }} catégorie(s)</span>
+          </div>
+          
+          <div class="card-body p-0">
+            <div *ngIf="categories.length === 0" class="alert alert-info text-center m-3">
+              <i class="fas fa-info-circle mr-2"></i>
+              Aucune catégorie trouvée. Créez votre première catégorie !
+            </div>
+            
+            <div *ngIf="categories.length > 0" class="table-responsive h-100">
+              <table class="table table-bordered table-hover mb-0">
+                <thead style="background-color: #f8f9fa;">
+                <tr>
+                  <th class="text-center">ID</th>
+                  <th class="text-center">Image</th>
+                  <th class="text-center">Détails de la catégorie</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr *ngFor="let cat of categories">
+                  <td class="text-center align-middle">
+                    <span class="badge badge-secondary">{{ cat.id }}</span>
+                  </td>
+
+                  <td class="text-center align-middle">
+                    <div class="image-container">
+                      <img [src]="getImageUrl(cat.image)" 
+                           [alt]="cat.name"
+                           class="img-fluid rounded"
+                           style="max-width: 100px; max-height: 100px; object-fit: cover;"
+                           (error)="onImageError(cat)"
+                           onerror="this.onerror=null; this.src='assets/images/default-category.jpg';">
+                      <div *ngIf="!cat.image" class="text-muted small mt-1">
+                        <i class="fas fa-image"></i> Aucune image
+                      </div>
+                    </div>
+                  </td>
+
+                  <td class="align-middle">
+                    <h6 class="mb-1">
+                      <i class="fas fa-tag mr-2 text-primary"></i>
+                      <strong>{{ cat.name }}</strong>
+                    </h6>
+                    <p class="mb-0 text-muted small">
+                      <i class="fas fa-align-left mr-2"></i>
+                      {{ (cat.description || 'Pas de description').substring(0, 100) }}{{ cat.description && cat.description.length > 100 ? '...' : '' }}
+                    </p>
+                  </td>
+
+                  <td class="text-center align-middle">
+                    <div class="d-flex flex-column flex-md-row justify-content-center gap-1">
+                      <button class="btn btn-sm btn-primary"
+                              (click)="selectCategory(cat)"
+                              data-toggle="modal"
+                              data-target="#updateCatModal">
+                        <i class="fas fa-edit mr-1"></i>
+                        Modifier
+                      </button>
+
+                      <button class="btn btn-sm btn-danger"
+                              (click)="deleteCategory(cat.id)">
+                        <i class="fas fa-trash mr-1"></i>
+                        Supprimer
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- TABLE Panel -->
+    </div>
+  </div>
+</div>
+
+<!-- MODAL UPDATE -->
+<div class="modal fade" id="updateCatModal" tabindex="-1" role="dialog" aria-labelledby="updateCatModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+
+      <div class="modal-header" style="background-color: rgb(111 202 203); color: white;">
+        <h5 class="modal-title">
+          <i class="fas fa-edit mr-2"></i>
+          Modifier la catégorie #<b>{{ selectedCategory?.id }}</b>
+        </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="closeModal">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- UPDATE IMAGE -->
+        <div class="row mb-4 border-bottom pb-3">
+          <div class="col-md-8">
+            <label class="font-weight-bold"><i class="fas fa-image mr-2"></i>Image</label>
+            <div class="custom-file">
+              <input type="file" class="custom-file-input"
+                     id="updateImage"
+                     accept=".jpg,.jpeg,.png"
+                     (change)="onUpdateImage($event)">
+              <label class="custom-file-label" for="updateImage">
+                {{ updateFile ? updateFile.name : 'Choisir une nouvelle image' }}
+              </label>
+            </div>
+            <small class="form-text text-muted">
+              Laissez vide pour garder l'image actuelle
+            </small>
+            <button class="btn btn-success mt-2"
+                    (click)="updateImage()"
+                    [disabled]="!updateFile || isLoading">
+              <i class="fas fa-upload mr-1"></i>
+              Mettre à jour l'image
+            </button>
+          </div>
+
+          <div class="col-md-4 text-center">
+            <p class="font-weight-bold mb-2">Aperçu:</p>
+            <div class="border rounded p-2 d-inline-block">
+              <img [src]="previewImage || getImageUrl(selectedCategory?.image || '')"
+                   [alt]="selectedCategory?.name"
+                   class="img-fluid"
+                   style="max-width: 150px; max-height: 150px; object-fit: cover;"
+                   onerror="this.onerror=null; this.src='assets/images/default-category.jpg';">
+            </div>
+          </div>
+        </div>
+
+        <!-- UPDATE FORM -->
+        <form (ngSubmit)="updateCategory()">
+          <div class="form-group">
+            <label class="font-weight-bold"><i class="fas fa-tag mr-2"></i>Nom</label>
+            <input type="text" class="form-control"
+                   [(ngModel)]="selectedCategory.name"
+                   name="editName"
+                   required>
+          </div>
+
+          <div class="form-group">
+            <label class="font-weight-bold"><i class="fas fa-align-left mr-2"></i>Description</label>
+            <textarea class="form-control"
+                      rows="4"
+                      [(ngModel)]="selectedCategory.description"
+                      name="editDescription"
+                      placeholder="Description de la catégorie"></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">
+              <i class="fas fa-times mr-1"></i>
+              Annuler
+            </button>
+            <button type="submit" class="btn btn-success" [disabled]="isLoading">
+              <i class="fas fa-save mr-1"></i>
+              {{ isLoading ? 'Mise à jour...' : 'Mettre à jour la catégorie' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

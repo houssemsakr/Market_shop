@@ -1,0 +1,108 @@
+/* Style pour les commandes */
+.card {
+  border: none;
+  transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(0, 123, 255, 0.05);
+}
+
+.badge {
+  font-size: 0.75em;
+  padding: 0.35em 0.65em;
+}
+
+/* Animation pour le chargement */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.table tbody tr {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+/* Statuts avec animations */
+.badge.bg-success {
+  background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.badge.bg-warning {
+  background: linear-gradient(135deg, #ffc107, #fd7e14);
+}
+
+.badge.bg-danger {
+  background: linear-gradient(135deg, #dc3545, #c82333);
+}
+
+.badge.bg-primary {
+  background: linear-gradient(135deg, #007bff, #0056b3);
+}
+
+/* Boutons */
+.btn-outline-primary {
+  border-width: 2px;
+}
+
+.btn-outline-primary:hover {
+  transform: scale(1.05);
+}
+
+/* Pagination */
+.pagination .page-item.active .page-link {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+.pagination .page-link {
+  color: #007bff;
+  border: none;
+  margin: 0 2px;
+  border-radius: 5px;
+}
+
+.pagination .page-link:hover {
+  background-color: #e9ecef;
+}
+
+/* Cartes de statistiques */
+.card.bg-primary, 
+.card.bg-success, 
+.card.bg-warning, 
+.card.bg-info {
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.card.bg-primary:hover, 
+.card.bg-success:hover, 
+.card.bg-warning:hover, 
+.card.bg-info:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .table {
+    font-size: 0.875rem;
+  }
+  
+  .btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+  }
+  
+  .card .fa-2x {
+    font-size: 1.5rem;
+  }
+}

@@ -1,0 +1,66 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-xl-10 col-lg-12 col-md-9">
+      <div class="card o-hidden border-0 shadow-lg my-5">
+        <div class="card-body p-0">
+          <div class="row">
+            <div class="col-lg-6 d-none d-lg-block bg-login-image"></div>
+
+            <div class="col-lg-6">
+              <div class="p-5">
+                <div class="text-center">
+                  <h1 class="h4 text-gray-900 mb-4">Welcome Admin!</h1>
+                </div>
+
+                <!-- ✅ FORMULAIRE RÉACTIF -->
+                <form [formGroup]="loginFormGroup" (ngSubmit)="onSubmit()">
+
+                  <div class="form-group">
+                    <input
+                      type="email"
+                      class="form-control form-control-user"
+                      placeholder="Enter Email Address..."
+                      formControlName="email"
+                    />
+                    <small class="text-danger"
+                      *ngIf="email?.touched && email?.invalid">
+                      Email invalide
+                    </small>
+                  </div>
+
+                  <div class="form-group">
+                    <input
+                      type="password"
+                      class="form-control form-control-user"
+                      placeholder="Password"
+                      formControlName="password"
+                    />
+                    <small class="text-danger"
+                      *ngIf="password?.touched && password?.invalid">
+                      Mot de passe invalide
+                    </small>
+                  </div>
+
+                  <!-- ✅ MESSAGE ERREUR -->
+                  <div class="alert alert-danger" *ngIf="errorMessage">
+                    {{ errorMessage }}
+                  </div>
+
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-user btn-block"
+                    [disabled]="loading"
+                  >
+                    {{ loading ? 'Connexion...' : 'Login' }}
+                  </button>
+
+                </form>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

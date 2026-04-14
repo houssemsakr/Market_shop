@@ -1,0 +1,201 @@
+<div class="container-fluid" style="margin-left: 26px; transition: margin-left 0.3s;">
+  
+  <!-- En-tête du Dashboard -->
+  <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 ml-122 text-gray-800">Tableau de bord</h1>
+   
+  </div>
+
+  <!-- Cartes de statistiques -->
+  <div class="row">
+    
+    <!-- Carte Utilisateurs -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-primary shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                Utilisateurs totaux
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{statsLoading ? '...' : totalUsers}} utilisateurs
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-people-fill fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carte Produits -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-success shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                Produits totaux
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{statsLoading ? '...' : totalProducts}} produits
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-box-seam-fill fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carte Catégories -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-warning shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                Catégories
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{statsLoading ? '...' : totalCategories}} catégories
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-tags-fill fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carte Commandes -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-info shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                Commandes totales
+              </div>
+              <div class="row no-gutters align-items-center">
+                <div class="col-auto">
+                  <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">
+                    {{statsLoading ? '...' : totalOrders}} commandes
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2 mb-0 text-xs">
+                <span class="text-warning mr-2">
+                  <i class="bi bi-clock me-1"></i>
+                  {{pendingOrders}} en attente
+                </span>
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-cart-check-fill fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carte Clients -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-cyan shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-cyan text-uppercase mb-1">
+                Clients
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{statsLoading ? '...' : totalClients}} clients
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-person-badge-fill fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carte Vendeurs -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-pink shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-pink text-uppercase mb-1">
+                Vendeurs
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{statsLoading ? '...' : totalVendeurs}} vendeurs
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-shop-window fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carte Notifications non lues -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-danger shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                Notifications non lues
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{unreadCount}} notifications
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-bell-fill fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carte Status du système -->
+    <div class="col-xl-3 col-md-6 mb-4">
+      <div class="card border-left-secondary shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">
+                Status du système
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                En ligne
+              </div>
+              <div class="mt-2 mb-0 text-xs">
+                <span class="text-success">
+                  <i class="bi bi-check-circle me-1"></i>
+                  Tous les services opérationnels
+                </span>
+              </div>
+            </div>
+            <div class="col-auto">
+              <i class="bi bi-server fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Section Notifications -->
+
+
+</div>

@@ -1,0 +1,388 @@
+<div class="container-fluid full-height-container py-4">
+  <!-- Vérification d'authentification -->
+  <div *ngIf="!canViewAll && !loading" class="text-center py-5">
+    <div class="alert alert-warning">
+      <h4>Accès non autorisé</h4>
+      <p>Vous n'avez pas les permissions nécessaires pour voir cette page.</p>
+      <p>Rôles détectés: {{ getDisplayRoles() }}</p>
+      <p>Rôles requis: Administrateur ou Vendeur</p>
+      <button class="btn btn-primary mt-3" (click)="logout()">Se connecter avec un autre compte</button>
+    </div>
+  </div>
+
+  <!-- Contenu principal (visible seulement si autorisé) -->
+  <div *ngIf="canViewAll" class="row" style="margin-left: 22px;">
+    <div class="col-12">
+      <!-- En-tête -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h1 class="h3 mb-0">
+            <i class="bi bi-receipt me-2"></i>
+            Gestion des Commandes
+          </h1>
+         
+        </div>
+        
+       
+      </div>
+
+      <!-- Barre d'outils -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <div class="row g-3 align-items-center">
+            <!-- Barre de recherche -->
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-search"></i>
+                </span>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  placeholder="Rechercher par ID, ville, client, quartier..." 
+                  [(ngModel)]="searchTerm"
+                  (ngModelChange)="applyFilters()"
+                >
+                <button class="btn btn-outline-secondary" (click)="searchTerm = ''; applyFilters()" *ngIf="searchTerm">
+                  <i class="bi bi-x"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Filtre par statut -->
+            <div class="col-md-4">
+              <select 
+                class="form-select" 
+                [(ngModel)]="selectedStatus"
+                (ngModelChange)="applyFilters()"
+              >
+                <option *ngFor="let status of statuses" [value]="status.value">
+                  {{ status.label }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Boutons d'actions -->
+            <div class="col-md-3 text-end">
+             
+              
+              <button 
+                class="btn btn-outline-primary"
+                (click)="exportOrders()"
+                [disabled]="filteredOrders.length === 0 || loading"
+                title="Exporter en CSV"
+              >
+                <i class="bi bi-download me-1"></i>
+                Exporter
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistiques -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card border-primary">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-muted mb-1">Total commandes</h6>
+                  <h4 class="mb-0">{{ totalOrders }}</h4>
+                </div>
+                <div class="avatar-sm">
+                  <span class="avatar-title bg-primary rounded-circle">
+                    <i class="bi bi-receipt text-white"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card border-warning">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-muted mb-1">En attente</h6>
+                  <h4 class="mb-0">
+                    {{ pendingOrdersCount }}
+                  </h4>
+                </div>
+                <div class="avatar-sm">
+                  <span class="avatar-title bg-warning rounded-circle">
+                    <i class="bi bi-clock text-white"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card border-success">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-muted mb-1">Livrées</h6>
+                  <h4 class="mb-0">
+                    {{ deliveredOrdersCount }}
+                  </h4>
+                </div>
+                <div class="avatar-sm">
+                  <span class="avatar-title bg-success rounded-circle">
+                    <i class="bi bi-check-circle text-white"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="card border-danger">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-muted mb-1">Annulées</h6>
+                  <h4 class="mb-0">
+                    {{ cancelledOrdersCount }}
+                  </h4>
+                </div>
+                <div class="avatar-sm">
+                  <span class="avatar-title bg-danger rounded-circle">
+                    <i class="bi bi-x-circle text-white"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+        <p class="mt-3">Chargement des commandes...</p>
+      </div>
+
+      <!-- Erreur -->
+      <div *ngIf="errorMessage && !loading" class="alert alert-danger m-4">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        {{ errorMessage }}
+      </div>
+
+      <!-- Aucune donnée -->
+      <div *ngIf="!loading && !errorMessage && filteredOrders.length === 0" 
+           class="text-center py-5">
+        <i class="bi bi-inbox" style="font-size: 3rem; color: #6c757d;"></i>
+        <h4 class="mt-3">Aucune commande trouvée</h4>
+        <p class="text-muted">Aucune commande ne correspond à vos critères de recherche</p>
+        <button class="btn btn-outline-primary mt-2" (click)="searchTerm = ''; selectedStatus = 'all'; applyFilters()">
+          Afficher toutes les commandes
+        </button>
+      </div>
+
+      <!-- Grille de cartes des commandes -->
+      <div *ngIf="!loading && !errorMessage && filteredOrders.length > 0" class="row">
+        <!-- Informations de filtrage -->
+        <div class="col-12 mb-3">
+          <div class="alert alert-light d-flex justify-content-between align-items-center">
+            <div>
+             
+              <span *ngIf="selectedStatus !== 'all'" class="badge" [ngClass]="getStatusClass(selectedStatus)">
+                {{ getStatusLabel(selectedStatus) }}
+              </span>
+              <span *ngIf="searchTerm" class="badge bg-info ms-2">
+                Recherche: "{{ searchTerm }}"
+              </span>
+            </div>
+            <div class="text-muted small">
+              Page {{ currentPage }} sur {{ totalPages }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartes des commandes -->
+        <div class="col-md-4 mb-4" *ngFor="let order of paginatedOrders">
+          <div class="card h-100 order-card" [style.border-left]="'5px solid ' + getBorderColor(order.status)">
+            <!-- En-tête de la carte -->
+            <div class="card-header d-flex justify-content-between align-items-center bg-light">
+              <div>
+                <h5 class="card-title mb-0">
+                  <i class="bi bi-receipt me-2"></i>
+                  Commande #{{ order.id }}
+                </h5>
+                <small class="text-muted">Client ID: {{ order.clientId }}</small>
+              </div>
+              <span class="badge" [ngClass]="getStatusClass(order.status)">
+                <i [class]="'bi ' + getStatusIcon(order.status) + ' me-1'"></i>
+                {{ getStatusLabel(order.status) }}
+              </span>
+            </div>
+
+            <!-- Corps de la carte -->
+            <div class="card-body">
+              <!-- Informations client -->
+              <div class="mb-3">
+                <h6 class="card-subtitle mb-2 text-primary">
+                  <i class="bi bi-geo-alt me-1"></i> Adresse de livraison
+                </h6>
+                <div class="ms-3">
+                  <p class="mb-1"><strong>Ville:</strong> {{ formatText(order.city) }}</p>
+                  <p class="mb-1"><strong>Quartier:</strong> {{ formatText(order.neighborhood) }}</p>
+                  <p class="mb-0"><strong>Code postal:</strong> {{ formatText(order.post) }}</p>
+                </div>
+              </div>
+
+              <!-- Résumé des articles -->
+              <div class="mb-3">
+                <h6 class="card-subtitle mb-2 text-primary">
+                  <i class="bi bi-cart me-1"></i> Articles ({{ getTotalItems(order) }})
+                </h6>
+                <div *ngIf="order.items && order.items.length > 0" class="ms-3">
+                  <div *ngFor="let item of order.items.slice(0, 2)" class="d-flex justify-content-between border-bottom pb-1 mb-1">
+                    <div>
+                      <small>{{ item.productName || 'Produit #' + item.productId }}</small>
+                      <br>
+                      <small class="text-muted">{{ item.quantity }} × {{ item.unitPrice | currency:'EUR' }}</small>
+                    </div>
+                    <div class="text-end">
+                      <small class="fw-bold">{{ (item.unitPrice * item.quantity) | currency:'EUR' }}</small>
+                    </div>
+                  </div>
+                  <div *ngIf="order.items.length > 2" class="text-center mt-2">
+                    <small class="text-muted">+ {{ order.items.length - 2 }} autre(s) article(s)</small>
+                  </div>
+                </div>
+                <div *ngIf="!order.items || order.items.length === 0" class="ms-3">
+                  <small class="text-muted">Aucun article</small>
+                </div>
+              </div>
+
+              <!-- Total -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h6 class="mb-0 text-primary">Total</h6>
+                  <h4 class="mb-0 text-success">{{ calculateItemsTotal(order) | currency:'EUR' }}</h4>
+                </div>
+              </div>
+
+              <!-- Bouton pour voir les détails -->
+              <button 
+                class="btn btn-outline-primary w-100" 
+                (click)="toggleOrderDetails(order.id)"
+                [attr.aria-expanded]="isOrderExpanded(order.id)"
+              >
+                <i class="bi" [class.bi-chevron-down]="!isOrderExpanded(order.id)" [class.bi-chevron-up]="isOrderExpanded(order.id)"></i>
+                {{ isOrderExpanded(order.id) ? 'Masquer les détails' : 'Voir les détails' }}
+              </button>
+            </div>
+
+            <!-- Détails expandus -->
+            <div class="card-footer" *ngIf="isOrderExpanded(order.id)">
+              <!-- Détails complets des articles -->
+              <div class="mb-3">
+                <h6 class="card-subtitle mb-2 text-primary">
+                  <i class="bi bi-list-check me-1"></i> Détail des articles
+                </h6>
+                <div *ngIf="order.items && order.items.length > 0" class="ms-3">
+                  <div *ngFor="let item of order.items" class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                    <div>
+                      <strong>{{ item.productName || 'Produit #' + item.productId }}</strong>
+                      <br>
+                      <small class="text-muted">ID: {{ item.productId }} | Qté: {{ item.quantity }}</small>
+                      <br>
+                      <small class="text-muted">Prix unitaire: {{ item.unitPrice | currency:'EUR' }}</small>
+                    </div>
+                    <div class="text-end">
+                      <strong>{{ (item.unitPrice * item.quantity) | currency:'EUR' }}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Informations supplémentaires -->
+              <div class="row">
+                <div class="col-6">
+                  <h6 class="card-subtitle mb-2 text-primary">
+                    <i class="bi bi-info-circle me-1"></i> Informations
+                  </h6>
+                  <div class="ms-3">
+                    <p class="mb-1"><small><strong>ID Commande:</strong> {{ order.id }}</small></p>
+                    <p class="mb-1"><small><strong>ID Client:</strong> {{ order.clientId }}</small></p>
+                    <p class="mb-1"><small><strong>Nombre d'articles:</strong> {{ getTotalItems(order) }}</small></p>
+                    <p class="mb-0"><small><strong>Date:</strong> {{ formatDate(order.orderDate) }}</small></p>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <h6 class="card-subtitle mb-2 text-primary">
+                    <i class="bi bi-calculator me-1"></i> Calcul
+                  </h6>
+                  <div class="ms-3">
+                    <p class="mb-1"><small>Sous-total: {{ calculateItemsTotal(order) | currency:'EUR' }}</small></p>
+                    <p class="mb-1"><small>Frais: {{ 0 | currency:'EUR' }}</small></p>
+                    <p class="mb-0"><strong>Total: {{ calculateItemsTotal(order) | currency:'EUR' }}</strong></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="mt-3 pt-3 border-top text-center">
+                <button class="btn btn-sm btn-outline-secondary me-2" [disabled]="true">
+                  <i class="bi bi-printer"></i> Imprimer
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" [disabled]="true">
+                  <i class="bi bi-share"></i> Partager
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="!loading && !errorMessage && filteredOrders.length > 0" class="row mt-4">
+        <div class="col-12">
+          <div class="card shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+              <div class="text-muted">
+                Affichage des commandes {{ getDisplayStart() }} à {{ getDisplayEnd() }} sur {{ filteredOrders.length }}
+              </div>
+              
+              <nav aria-label="Navigation des pages">
+                <ul class="pagination mb-0">
+                  <li class="page-item" [class.disabled]="currentPage === 1">
+                    <button class="page-link" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">
+                      <i class="bi bi-chevron-left"></i> Précédent
+                    </button>
+                  </li>
+                  
+                  <li *ngFor="let page of pageNumbers" 
+                      class="page-item" 
+                      [class.active]="page === currentPage">
+                    <button class="page-link" (click)="changePage(page)">
+                      {{ page }}
+                    </button>
+                  </li>
+                  
+                  <li class="page-item" [class.disabled]="currentPage === totalPages">
+                    <button class="page-link" (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">
+                      Suivant <i class="bi bi-chevron-right"></i>
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Information mode lecture seule -->
+     
+    </div>
+  </div>
+</div>

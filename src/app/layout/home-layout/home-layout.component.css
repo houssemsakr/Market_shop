@@ -1,0 +1,222 @@
+/* Styles pour les notifications */
+.notification-item {
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.notification-item:hover {
+  background-color: #f8f9fa;
+}
+
+.notification-item.unread {
+  background-color: #e7f1ff;
+}
+
+.notification-item.unread:hover {
+  background-color: #d0e3ff;
+}
+
+.dropdown-menu-notifications {
+  width: 400px;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.badge-notification {
+  font-size: 0.7rem;
+  padding: 0.25em 0.5em;
+}
+
+.notification-icon {
+  font-size: 1.2rem;
+  width: 40px;
+  text-align: center;
+}
+
+/* Badge de compteur */
+.badge-counter {
+  font-size: 0.65rem;
+  padding: 0.2em 0.4em;
+  min-width: 1.5em;
+}
+
+/* Bouton notifications */
+.btn-notification {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Animation pour nouvelles notifications */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.has-new-notifications .fa-bell {
+  animation: pulse 2s infinite;
+  color: #ffc107;
+}
+
+/* Scrollbar personnalisée pour le dropdown */
+.dropdown-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdown-menu::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.dropdown-menu::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+.dropdown-menu::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+/* Styles pour les notifications */
+.notification-item {
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.notification-item:hover {
+  background-color: #f8f9fa !important;
+}
+
+.notification-item.unread {
+  background-color: rgba(13, 110, 253, 0.05);
+}
+
+.notification-item.unread:hover {
+  background-color: rgba(13, 110, 253, 0.1) !important;
+}
+
+/* Animation pour l'icône de notifications */
+.has-new-notifications fa-icon {
+  animation: ring 2s infinite;
+}
+
+@keyframes ring {
+  0% { transform: rotate(0deg); }
+  5% { transform: rotate(15deg); }
+  10% { transform: rotate(-15deg); }
+  15% { transform: rotate(10deg); }
+  20% { transform: rotate(-10deg); }
+  25% { transform: rotate(5deg); }
+  30% { transform: rotate(-5deg); }
+  35% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Style pour le dropdown */
+.dropdown-menu-notifications {
+  width: 400px;
+  max-height: 500px;
+  overflow-y: auto;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Bouton notification */
+.btn-notification {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  border: 1px solid #6c757d !important;
+}
+
+.btn-notification:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: #fff !important;
+}
+
+/* Badge de compteur */
+.badge-counter {
+  font-size: 0.65rem;
+  padding: 0.2em 0.4em;
+  min-width: 1.5em;
+  border: 2px solid #343a40;
+}
+
+/* Scrollbar personnalisée */
+.dropdown-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdown-menu::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.dropdown-menu::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+
+.dropdown-menu::-webkit-scrollbar-thumb:hover {
+  background: #999;
+}
+
+/* Icônes dans les notifications */
+.notification-icon {
+  font-size: 1.25rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .dropdown-menu-notifications {
+    width: 320px;
+    right: -10px !important;
+    left: auto !important;
+  }
+  
+  .btn-notification {
+    width: 36px;
+    height: 36px;
+    padding: 0.25rem;
+  }
+}
+/* home-layout.component.css */
+.cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  font-size: 0.7rem;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-cart {
+  position: relative;
+  padding: 8px 15px;
+}
+
+/* Animation pour le badge du panier */
+@keyframes badgePulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.badge-animate {
+  animation: badgePulse 0.5s ease-in-out;
+}

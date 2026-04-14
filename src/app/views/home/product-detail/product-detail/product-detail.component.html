@@ -1,0 +1,106 @@
+<div class="container my-4" id="cont">
+    <!-- Loading state -->
+    <div *ngIf="isLoading" class="text-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+        <p class="mt-2">Loading product details...</p>
+    </div>
+
+    <!-- Product details -->
+    <div *ngIf="!isLoading && product" class="row jumbotron">
+        <div class="col-md-4">
+            <img [src]="getProductImageSrc()" 
+                 (error)="onImageError($event)"
+                 [alt]="product.name" 
+                 width="249" 
+                 height="262"
+                 class="img-fluid rounded"
+                 style="object-fit: cover;">
+        </div>
+        
+        <div class="col-md-8 my-4">
+            <h3>{{ product.name }}</h3>
+            <h5 style="color: #ff0000">Rs. {{ product.price }}/-</h5>
+            <p class="mb-0">{{ product.description }}</p>
+            
+            <!-- Stock status -->
+           
+            
+            <!-- Bouton Add to Cart / Go to Cart -->
+            <div class="mt-3">
+                <div *ngIf="isInCart; else notInCartTemplate">
+                    <a [routerLink]="['/cart']">
+                        <button class="btn btn-primary my-2">Go to Cart</button>
+                    </a>
+                </div>
+                
+                <ng-template #notInCartTemplate>
+                    <button class="btn btn-primary my-2" 
+                            (click)="openLoginModal()"
+                            [disabled]="!product.inStock">
+                        Add to Cart
+                    </button>
+                </ng-template>
+            </div>
+            
+            <!-- Category info -->
+           
+            
+            <!-- Navigation links -->
+            <div class="mt-4">
+                <h6>View</h6>
+                <div class="mx-4">
+                    <a *ngIf="getProductCategoryId()" 
+                       [routerLink]="['/list-products', getProductCategoryId()]" 
+                       class="active text-dark">
+                        <i class="fas fa-qrcode"></i>
+                        <span>All Products in this Category</span>
+                    </a>
+                    <a *ngIf="!getProductCategoryId()" 
+                       [routerLink]="['/list-products']" 
+                       class="active text-dark">
+                        <i class="fas fa-qrcode"></i>
+                        <span>All Products</span>
+                    </a>
+                </div>
+                <div class="mx-4 mt-2">
+                    <a [routerLink]="['/']" class="active text-dark">
+                        <i class="fas fa-qrcode"></i>
+                        <span>All Categories</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- No product found -->
+    <div *ngIf="!isLoading && !product" class="text-center">
+        <div class="alert alert-warning">
+            <h4>Product Not Found</h4>
+            <p>The product you are looking for does not exist or has been removed.</p>
+            <a routerLink="/" class="btn btn-primary">Go to Homepage</a>
+        </div>
+    </div>
+</div>
+
+<!-- Login Modal (simple version - you can integrate with your existing modal) -->
+<div *ngIf="showLoginModal" class="modal fade show" style="display: block; background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Login Required</h5>
+                <button type="button" class="close" (click)="closeLoginModal()">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>{{ loginMessage }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="closeLoginModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" (click)="redirectToLogin()">Go to Login</button>
+            </div>
+        </div>
+    </div>
+</div>

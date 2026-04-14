@@ -1,0 +1,136 @@
+<div>&nbsp;
+    <a routerLink="/" class="active text-dark">
+        <i class="fas fa-qrcode"></i>
+        <span>All Category</span>
+    </a>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="isLoading" class="container my-5">
+    <div class="text-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2">Loading products...</p>
+    </div>
+</div>
+
+<!-- product container starts here -->
+<div *ngIf="!isLoading" class="container my-3" id="cont">
+    <div class="col-lg-4 text-center bg-light my-3" style="margin:auto;border-top: 2px groove black;border-bottom: 2px groove black;">     
+        <h2 class="text-center"><span id="catTitle">{{categoryName || 'Items'}}</span></h2>
+        <p *ngIf="categoryId">Category ID: {{categoryId}}</p>
+    </div>
+    
+    <div *ngIf="!noResult" class="row">
+        <div *ngFor="let product of products" class="col-xs-3 col-sm-3 col-md-3 mb-4">
+            <div class="card" style="width: 18rem;">
+                <img [src]="getProductImageSrc(product)" 
+                     (error)="onImageError($event)"
+                     class="card-img-top" 
+                     [alt]="product.name || 'Product image'" 
+                     width="249" 
+                     height="270"
+                     style="object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">{{ (product.name || '').substring(0, 20) }}...</h5>
+                    <h6 style="color: #ff0000">Rs. {{product.price}}/-</h6>
+                    <p class="card-text">{{ (product.description || '').substring(0, 29) }}...</p>   
+                    
+                    <div class="row justify-content-center">
+                        <!-- MODIFIÉ: Utiliser product.id avec vérification -->
+                        <div *ngIf="product.id && !checkProductInCart(product.id); else inCartTemplate">
+                            <button type="button" 
+                                    (click)="addToCart(product.id)" 
+                                    class="btn btn-primary mx-2"
+                                    [disabled]="!product.inStock">
+                                Add to Cart
+                            </button>
+                        </div>
+                        <ng-template #inCartTemplate>
+                            <a routerLink="/cart">
+                                <button class="btn btn-primary mx-2">Go to Cart</button>
+                            </a>
+                        </ng-template>
+                        <!-- MODIFIÉ: Utiliser product.id avec vérification -->
+                        <a *ngIf="product.id" [routerLink]="['/product', product.id]" class="mx-2">
+                            <button class="btn btn-primary">Quick View</button>
+                        </a> 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div *ngIf="noResult" class="col-12">
+        <div class="jumbotron jumbotron-fluid">
+            <div class="container">
+                <p class="display-4">No items available in this category.</p>
+                <p class="lead">Please check back later.</p>
+                <a routerLink="/" class="btn btn-primary mt-3">Browse All Categories</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Login Modal (NEW IMPROVED VERSION) -->
+<div *ngIf="showLoginModal" class="modal fade show" style="display: block; background-color: rgba(0,0,0,0.5);" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Panier temporaire
+                </h5>
+                <button type="button" class="close text-white" (click)="closeLoginModal()" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            
+            <div class="modal-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-shopping-cart fa-4x text-primary mb-3"></i>
+                    <h4 class="text-success">Produit ajouté !</h4>
+                    <p class="mt-3">{{ loginMessage }}</p>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Information importante :</strong>
+                    <small class="d-block mt-1">
+                        Votre panier est temporaire. Il sera perdu si vous quittez le site ou videz le cache.
+                    </small>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    <strong>Conseil :</strong>
+                    <small class="d-block mt-1">
+                        Créez un compte gratuit pour sauvegarder votre panier, voir votre historique d'achats et profiter d'offres spéciales.
+                    </small>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" (click)="closeLoginModal()">
+                    <i class="fas fa-shopping-bag me-2"></i>
+                    Continuer mes achats
+                </button>
+                
+                <div>
+                    <button type="button" class="btn btn-primary me-2" (click)="redirectToLogin()">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Se connecter
+                    </button>
+                    <button type="button" class="btn btn-success" (click)="redirectToSignup()">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Créer un compte
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal backdrop -->
+<div *ngIf="showLoginModal" class="modal-backdrop fade show"></div>

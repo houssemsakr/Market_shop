@@ -1,0 +1,177 @@
+/*===== CATEGORIE PAGE SPECIFICS =====*/
+.full-height-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--header-height) - 2rem);
+  margin: 0;
+  padding: 0 1rem;
+}
+
+.full-height-container .row {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+}
+
+.full-height-container .col-md-4,
+.full-height-container .col-md-8 {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 0.5rem; /* Espacement entre les colonnes */
+}
+
+.full-height-container .card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.full-height-container .card-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 1.25rem; /* Réduire un peu le padding */
+}
+
+/* Ajustement des boutons dans le formulaire */
+.full-height-container .card-footer {
+  padding: 1rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem; /* Espacement entre boutons */
+}
+
+.full-height-container .card-footer .btn {
+  min-width: 140px; /* Largeur minimale pour les boutons */
+  padding: 0.5rem 1rem;
+}
+
+/* Ajustement du tableau */
+.full-height-container .table-responsive {
+  max-height: calc(100vh - 350px);
+  overflow-y: auto;
+  overflow-x: hidden; /* Empêcher le scroll horizontal */
+}
+
+.full-height-container table {
+  margin-bottom: 0;
+  width: 100%;
+  table-layout: fixed; /* Pour contrôler la largeur des colonnes */
+}
+
+/* Ajuster les largeurs de colonnes */
+.full-height-container th:nth-child(1),
+.full-height-container td:nth-child(1) {
+  width: 60px !important; /* ID - plus petit */
+}
+
+.full-height-container th:nth-child(2),
+.full-height-container td:nth-child(2) {
+  width: 140px !important; /* Image - réduit */
+}
+
+.full-height-container th:nth-child(3),
+.full-height-container td:nth-child(3) {
+  width: auto !important; /* Détails - flexible */
+  min-width: 200px;
+}
+
+.full-height-container th:nth-child(4),
+.full-height-container td:nth-child(4) {
+  width: 160px !important; /* Actions - assez large pour les boutons */
+}
+
+/* Ajustement des images dans le tableau */
+.full-height-container td img {
+  max-width: 100px !important;
+  max-height: 100px !important;
+  background-color: #f8f9fa; /* Fond gris clair pour les images manquantes */
+  object-fit: cover;
+}
+
+/* Style pour les images par défaut/erreur */
+.image-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.image-container .no-image {
+  width: 100px;
+  height: 100px;
+  background-color: #e9ecef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: #6c757d;
+}
+
+.image-container .no-image i {
+  font-size: 2rem;
+}
+
+/* Ajustement des boutons d'action */
+.full-height-container .btn-group .btn {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  margin: 0 2px;
+}
+
+/* Ajustement pour mobile */
+@media (max-width: 768px) {
+  .full-height-container {
+    height: auto;
+    padding: 0.5rem;
+  }
+  
+  .full-height-container .row {
+    flex-direction: column;
+  }
+  
+  .full-height-container .col-md-4,
+  .full-height-container .col-md-8 {
+    height: auto;
+    padding: 0.25rem;
+    margin-bottom: 1rem;
+  }
+  
+  .full-height-container .table-responsive {
+    max-height: none;
+  }
+  
+  .full-height-container table {
+    table-layout: auto;
+  }
+  
+  .full-height-container .card-footer {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .full-height-container .card-footer .btn {
+    width: 100%;
+  }
+}
+
+/* Style pour les images en chargement */
+.img-loading {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Style pour les erreurs d'image */
+img[src=""], img:not([src]) {
+  opacity: 0;
+  visibility: hidden;
+}
